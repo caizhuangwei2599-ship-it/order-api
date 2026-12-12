@@ -1,20 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>管理面板 · 自动发货</title>
-    <style>
-        /* ===== iOS 27 液态玻璃 UI 风格 ===== */
+<html data-page-node-id="QsBtDUgfJwletXWpxGvkAH" lang="zh-CN"><head data-page-node-id="rCUkiYVz3cwCZvqMjUCTqI">
+    <meta data-page-node-id="Amh9iHAP9BGyM85xGfOMA9" charset="UTF-8">
+    <meta data-page-node-id="atooFhzdWuMJ1HJEuQ1eOF" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title data-page-node-id="jXXd5rPZwFeHOTrsD76vhh" data-pnid-children="tARDiyrKFNHLw7TGdVZPBC">管理面板 · 自动发货</title>
+    <style data-page-node-id="QjrcqjIpNku7qnxiprUFM2" data-pnid-children="rkHtTuHgdRBvdiGAtMyjYg">
+        /* ===== 柔光毛玻璃 UI 风格 ===== */
         :root {
-            --bg-gradient: linear-gradient(135deg, #e8f0fe 0%, #fde8f0 40%, #e2f0ff 70%, #f0e6ff 100%);
-            --glass-bg: rgba(255, 255, 255, 0.45);
-            --glass-border: 1px solid rgba(255, 255, 255, 0.7);
-            --glass-shadow:
-                0 16px 40px rgba(0, 0, 0, 0.08),
-                0 4px 12px rgba(0, 0, 0, 0.04),
-                inset 0 1px 2px rgba(255, 255, 255, 0.9),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.2);
+            --bg-gradient: linear-gradient(135deg, #e8f0fe 0%, #fde8f0 50%, #e2f0ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.65);
+            --card-border: 1px solid rgba(255, 255, 255, 0.8);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.02);
             --primary: #007aff;
             --primary-hover: #0066d9;
             --danger: #ff3b30;
@@ -25,522 +20,846 @@
             --text-secondary: #3a3a3c;
             --text-tertiary: #8e8e93;
             --text-quaternary: #aeaeb2;
-            --separator: rgba(255, 255, 255, 0.4);
-            --input-bg: rgba(255, 255, 255, 0.35);
-            --radius: 28px;
-            --radius-sm: 18px;
-            --radius-xs: 12px;
+            --separator: rgba(229, 229, 234, 0.6);
+            --input-bg: rgba(242, 242, 247, 0.7);
+            --radius: 20px;
+            --radius-sm: 14px;
+            --radius-xs: 10px;
             --font: -apple-system, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --transition: 0.3s ease;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { height: 100%; overflow: hidden; }
 
         body {
             font-family: var(--font);
             background: var(--bg-gradient);
             background-attachment: fixed;
             color: var(--text-primary);
-            min-height: 100vh;
-            min-height: 100dvh;
+            height: 100vh;
+            height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 0;
-            -webkit-font-smoothing: antialiased;
             overflow: hidden;
             overscroll-behavior: none;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .hidden { display: none !important; }
 
-        #loginBox {
-            max-width: 360px;
-            width: calc(100% - 24px);
-            padding: 32px 24px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(40px) saturate(200%);
-            -webkit-backdrop-filter: blur(40px) saturate(200%);
-            border: var(--glass-border);
-            border-radius: var(--radius);
-            box-shadow: var(--glass-shadow);
-            text-align: center;
-            margin: 16px auto;
-            position: relative;
-            overflow: hidden;
+        /* ===== 密码锁屏 ===== */
+        .login-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--bg-gradient);
+            padding: 20px;
         }
-        #loginBox::before {
-            content: '';
-            position: absolute;
-            top: -50%; left: -50%;
-            width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 60%);
-            opacity: 0.4;
-            pointer-events: none;
-            transform: rotate(30deg);
+        .login-box {
+            width: 100%; max-width: 360px;
+            background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: var(--card-border); border-radius: var(--radius); box-shadow: var(--card-shadow);
+            padding: 28px 24px 26px; text-align: center;
         }
-        #loginBox .logo { font-size: 32px; margin-bottom: 8px; position: relative; z-index: 1; }
-        #loginBox .sub { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; font-weight: 500; position: relative; z-index: 1; }
-        #loginBox .form-group { text-align: left; margin-bottom: 16px; position: relative; z-index: 1; }
-        #loginBox .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-        #loginBox .form-group input {
-            width: 100%; padding: 12px 14px; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.6);
-            border-radius: var(--radius-sm); font-size: 15px; color: var(--text-primary); outline: none; transition: all var(--transition); font-family: var(--font);
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02), inset 0 1px 1px rgba(255,255,255,0.8);
+        .login-title { font-size: 22px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+        .login-sub { font-size: 13px; color: var(--text-tertiary); margin: 6px 0 20px; }
+        .login-input {
+            width: 100%; padding: 12px 14px; font-size: 15px; text-align: center;
+            background: var(--input-bg); border: 1px solid var(--separator);
+            border-radius: var(--radius-sm); color: var(--text-primary); outline: none;
+            font-family: var(--font); transition: all var(--transition); letter-spacing: 2px;
         }
-        #loginBox .form-group input:focus { border-color: rgba(0,122,255,0.5); box-shadow: 0 0 0 3px rgba(0,122,255,0.15), inset 0 2px 4px rgba(0,0,0,0.02); background: rgba(255,255,255,0.8); }
-        #loginBox .btn-primary {
-            width: 100%; padding: 14px; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px;
-            background: linear-gradient(135deg, rgba(0,122,255,0.9), rgba(0,86,179,0.9));
-            color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: all var(--transition); font-family: var(--font); margin-top: 8px;
-            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(0, 0, 0, 0.1);
-            position: relative; z-index: 1;
-        }
-        #loginBox .btn-primary:active { transform: scale(0.97); background: linear-gradient(135deg, var(--primary-hover), #004a99); }
-        #loginBox .alert-error { margin-top: 16px; padding: 10px 14px; border-radius: var(--radius-xs); background: rgba(255,59,48,0.1); color: var(--danger); font-size: 13px; border: 1px solid rgba(255,59,48,0.2); position: relative; z-index: 1; }
-        .remember-row { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 10px 0 16px; font-size: 14px; color: var(--text-secondary); position: relative; z-index: 1; }
-        .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; border-radius: 4px; }
+        .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.12); background: #fff; }
+        .login-error { font-size: 12.5px; color: var(--danger); margin-top: 10px; font-weight: 600; }
 
+        /* ===== 主容器 ===== */
         #adminBox {
-            width: 100%;
-            max-width: 600px;
-            height: 100vh;
-            height: 100dvh;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            background: transparent;
-            margin: 0 auto;
-            overflow: hidden;
+            width: 100%; max-width: 600px; height: 100%; position: relative;
+            display: flex; flex-direction: column; overflow: hidden; background: transparent; margin: 0 auto;
         }
 
         .view {
-            display: none;
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
-            padding: 16px 12px 20px;
-            scrollbar-width: thin;
+            display: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+            -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+            padding: 16px 12px 20px; scrollbar-width: thin;
         }
         .view.active { display: block; }
+        .view::-webkit-scrollbar { width: 4px; }
+        .view::-webkit-scrollbar-thumb { background: var(--separator); border-radius: 4px; }
 
+        /* ===== 卡片 ===== */
         .ios-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(40px) saturate(200%);
-            -webkit-backdrop-filter: blur(40px) saturate(200%);
-            border: var(--glass-border);
-            border-radius: var(--radius);
-            box-shadow: var(--glass-shadow);
-            padding: 18px 18px 22px;
-            margin-bottom: 16px;
-            transition: all var(--transition);
-            position: relative;
-            overflow: hidden;
-        }
-        .ios-card::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            border-radius: var(--radius);
-            box-shadow: inset 0 1px 1px rgba(255,255,255,0.8);
-            pointer-events: none;
+            background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: var(--card-border); border-radius: var(--radius); box-shadow: var(--card-shadow);
+            padding: 16px 16px 18px; margin-bottom: 12px; transition: box-shadow var(--transition);
         }
         .ios-card:last-child { margin-bottom: 0; }
-        .ios-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; position: relative; z-index: 1; }
-        .ios-card-title { font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
-        .ios-card-title .emoji { font-size: 20px; }
+        .ios-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .ios-card-title { font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; }
+        .ios-card-title .emoji { font-size: 18px; }
         .ios-card-sub { font-size: 12px; color: var(--text-tertiary); font-weight: 400; }
 
-        .admin-header-card {
-            padding: 16px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
+        /* ===== 顶部管理卡片 ===== */
+        .admin-header-card { padding: 18px 18px; display: flex; align-items: center; justify-content: space-between; }
         .admin-header-left { display: flex; flex-direction: column; gap: 4px; }
-        .admin-header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
-        .admin-balance-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
-        .admin-balance-row .balance-value { font-weight: 700; color: var(--primary); font-size: 16px; }
+        .admin-header-title { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
+        .admin-balance-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+        .admin-balance-row .balance-value { font-weight: 700; color: var(--primary); font-size: 15px; }
         .admin-header-right { display: flex; align-items: center; gap: 8px; }
 
+        /* ===== 按钮 ===== */
         .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all var(--transition); font-family: var(--font);
-            letter-spacing: 0.2px; white-space: nowrap; min-height: 40px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border: none;
+            border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all var(--transition); font-family: var(--font);
+            letter-spacing: 0.2px; white-space: nowrap; min-height: 36px; touch-action: manipulation;
         }
         .btn:active { transform: scale(0.96); }
-        .btn-primary {
-            background: linear-gradient(135deg, rgba(0,122,255,0.9), rgba(0,86,179,0.9));
-            color: #fff;
-            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(0, 0, 0, 0.1);
-        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #0056b3); color: #fff; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25); }
         .btn-primary:hover { background: linear-gradient(135deg, var(--primary-hover), #004a99); }
-        .btn-danger {
-            background: linear-gradient(135deg, rgba(255,59,48,0.9), rgba(192,57,43,0.9));
-            color: #fff;
-            box-shadow: 0 8px 20px rgba(255, 59, 48, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(0, 0, 0, 0.1);
-        }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #c0392b); color: #fff; box-shadow: 0 4px 12px rgba(255, 59, 48, 0.25); }
         .btn-danger:hover { background: linear-gradient(135deg, var(--danger-hover), #a93226); }
-        .btn-secondary { background: rgba(255,255,255,0.5); color: var(--text-secondary); backdrop-filter: blur(10px); }
-        .btn-secondary:hover { background: rgba(255,255,255,0.8); }
-        .btn-ghost { background: transparent; color: var(--primary); padding: 6px 12px; min-height: 30px; font-size: 13px; border-radius: 999px; border: none; box-shadow: none; }
-        .btn-ghost:hover { background: rgba(0,122,255,0.08); }
-        .btn-sm { padding: 6px 12px; font-size: 12px; min-height: 30px; border-radius: 999px; }
+        .btn-secondary { background: var(--input-bg); color: var(--text-secondary); border: 1px solid var(--separator); }
+        .btn-secondary:hover { background: #e8e8ed; }
+        .btn-ghost { background: transparent; color: var(--primary); padding: 6px 12px; min-height: 30px; font-size: 13px; border-radius: 8px; }
+        .btn-ghost:hover { background: rgba(0,122,255,0.06); }
+        .btn-sm { padding: 4px 10px; font-size: 11px; min-height: 26px; border-radius: 7px; }
         .btn-block { width: 100%; justify-content: center; }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-        .form-group { margin-bottom: 14px; }
+        /* ===== 表单 ===== */
+        .form-group { margin-bottom: 10px; }
         .form-group:last-child { margin-bottom: 0; }
-        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
         .form-group input, .form-group select {
-            width: 100%; padding: 10px 14px; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.6);
-            border-radius: var(--radius-sm); font-size: 14px; color: var(--text-primary); outline: none; transition: all var(--transition); font-family: var(--font);
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02), inset 0 1px 1px rgba(255,255,255,0.8);
-            backdrop-filter: blur(10px);
+            width: 100%; padding: 8px 12px; background: var(--input-bg); border: 1px solid var(--separator);
+            border-radius: var(--radius-sm); font-size: 13px; color: var(--text-primary); outline: none; transition: all var(--transition); font-family: var(--font);
         }
-        .form-group input:focus, .form-group select:focus { border-color: rgba(0,122,255,0.5); box-shadow: 0 0 0 3px rgba(0,122,255,0.15), inset 0 2px 4px rgba(0,0,0,0.02); background: rgba(255,255,255,0.8); }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.10); background: #fff; }
         .form-group input::placeholder { color: var(--text-quaternary); }
 
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .form-grid-2 .form-group.full-width {
-            grid-column: span 2;
-        }
-
-        .batch-row { display: flex; gap: 10px; align-items: flex-end; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-grid-2 .form-group.full-width { grid-column: span 2; }
+        .batch-row { display: flex; gap: 8px; align-items: flex-end; }
         .batch-row .form-group { flex: 1; margin-bottom: 0; }
-        .batch-row .btn { flex-shrink: 0; padding: 10px 18px; min-height: 42px; }
+        .batch-row .btn { flex-shrink: 0; padding: 8px 16px; min-height: 36px; }
 
-        .ios-divider { border: none; border-top: 1px solid rgba(255,255,255,0.6); margin: 18px 0 16px; }
+        /* ===== Alert ===== */
+        .alert { padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; margin-top: 8px; line-height: 1.5; display: flex; align-items: center; gap: 8px; backdrop-filter: blur(10px); }
+        .alert-success { background: rgba(52,199,89,0.1); border: 1px solid rgba(52,199,89,0.2); color: #1d8b3c; }
+        .alert-error { background: rgba(255,59,48,0.1); border: 1px solid rgba(255,59,48,0.2); color: var(--danger); }
+        .alert-info { background: rgba(0,122,255,0.08); border: 1px solid rgba(0,122,255,0.15); color: var(--primary); }
 
-        .alert { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-top: 10px; line-height: 1.5; display: flex; align-items: center; gap: 8px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.4); }
-        .alert-success { background: rgba(52,199,89,0.15); color: #1d8b3c; }
-        .alert-error { background: rgba(255,59,48,0.15); color: var(--danger); }
-        .alert-info { background: rgba(0,122,255,0.1); color: var(--primary); }
-
+        /* ===== 链接展示 ===== */
         .order-link-box {
-            background: rgba(255, 255, 255, 0.4); border-radius: var(--radius-sm); padding: 12px 14px; margin: 10px 0 8px;
-            font-size: 13px; line-height: 1.6; word-break: break-all; max-height: 120px; overflow-y: auto; white-space: pre-wrap;
-            color: var(--text-secondary); border: 1px solid rgba(255, 255, 255, 0.8); font-family: var(--font);
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.5); border-radius: var(--radius-sm); padding: 10px 12px; margin: 8px 0 6px;
+            font-size: 12px; line-height: 1.5; word-break: break-all; max-height: 120px; overflow-y: auto; white-space: pre-wrap;
+            color: var(--text-secondary); border: 1px solid rgba(255, 255, 255, 0.9); font-family: var(--font); -webkit-overflow-scrolling: touch;
         }
         .order-link-box::-webkit-scrollbar { width: 4px; }
-        .order-link-box::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
-
+        .order-link-box::-webkit-scrollbar-thumb { background: var(--separator); border-radius: 4px; }
         .btn-copy {
-            background: rgba(255,255,255,0.4); border: 1px dashed rgba(0, 122, 255, 0.4); color: var(--primary); padding: 6px 16px;
-            border-radius: 999px; font-size: 13px; cursor: pointer; transition: all var(--transition); font-family: var(--font);
-            display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(10px);
+            background: transparent; border: 1px dashed rgba(0, 122, 255, 0.4); color: var(--primary); padding: 4px 12px;
+            border-radius: 7px; font-size: 12px; cursor: pointer; transition: all var(--transition); font-family: var(--font);
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         }
-        .btn-copy:hover { border-color: var(--primary); background: rgba(0,122,255,0.08); }
+        .btn-copy:hover { border-color: var(--primary); background: rgba(0,122,255,0.04); }
 
+        /* ===== 列表 ===== */
         .ios-list {
-            background: rgba(255, 255, 255, 0.35); border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.8);
-            overflow: hidden; margin-top: 8px; max-height: 260px; overflow-y: auto; backdrop-filter: blur(20px);
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
+            background: rgba(255, 255, 255, 0.5); border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.9);
+            overflow: hidden; margin-top: 8px; max-height: 260px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
         }
         .ios-list::-webkit-scrollbar { width: 4px; }
-        .ios-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+        .ios-list::-webkit-scrollbar-thumb { background: var(--separator); border-radius: 4px; }
 
         .ios-list-item {
-            display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.4);
-            gap: 10px; font-size: 13px; flex-wrap: wrap; background: rgba(255, 255, 255, 0.2); transition: background 0.2s;
+            display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--separator);
+            gap: 10px; font-size: 12px; flex-wrap: wrap; background: rgba(255, 255, 255, 0.3); transition: background 0.2s;
         }
         .ios-list-item:last-child { border-bottom: none; }
-        .ios-list-item:hover { background: rgba(255, 255, 255, 0.6); }
+        .ios-list-item:hover { background: rgba(255, 255, 255, 0.8); }
         .ios-list-item .left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; flex-wrap: wrap; }
         .ios-list-item .left .phone { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
-        .ios-list-item .left .oid { font-size: 11px; color: var(--text-tertiary); background: rgba(255, 255, 255, 0.5); padding: 2px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.8); font-family: var(--font); white-space: nowrap; }
-        .ios-list-item .left .oid.empty { color: var(--text-quaternary); border-color: transparent; background: transparent; }
+        .ios-list-item .left .oid { font-size: 11px; color: var(--text-tertiary); background: rgba(255, 255, 255, 0.6); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--separator); font-family: var(--font); white-space: nowrap; }
         .ios-list-item .right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; }
-        .badge-available { background: rgba(52,199,89,0.15); color: #1d8b3c; }
-        .badge-inuse { background: rgba(0,122,255,0.15); color: var(--primary); }
-        .badge-danger { background: rgba(255,59,48,0.15); color: var(--danger); }
+        .badge-inuse { background: rgba(0,122,255,0.12); color: var(--primary); }
         .list-empty { padding: 24px 12px; text-align: center; color: var(--text-tertiary); font-size: 13px; }
 
+        /* ===== 历史记录相关样式 ===== */
+        .search-box {
+            display: flex; align-items: center; background: var(--input-bg);
+            border: 1px solid var(--separator); border-radius: 10px; padding: 8px 16px;
+            margin-bottom: 16px; transition: all 0.3s;
+        }
+        .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.12); background: #fff; }
+        .search-box input { border: none; background: transparent; outline: none; font-size: 14px; width: 100%; color: var(--text-primary); font-family: var(--font); }
+        .search-box input::placeholder { color: var(--text-quaternary); }
+        .search-box span { color: var(--text-tertiary); font-size: 16px; margin-right: 6px; }
+
+        .stats-bar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .stat-item { background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: var(--radius-sm); padding: 12px 16px; flex: 1; min-width: 80px; text-align: center; }
+        .stat-item .num { font-size: 20px; font-weight: 700; color: var(--primary); }
+        .stat-item .label { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
+
+        .record-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+        .record-list::-webkit-scrollbar { width: 4px; }
+        .record-list::-webkit-scrollbar-thumb { background: var(--separator); border-radius: 4px; }
+
+        .record-item { background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s, box-shadow 0.2s; }
+        .record-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.04); background: rgba(255, 255, 255, 0.8); }
+        .record-item .row-1 { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .record-item .phone { font-size: 16px; font-weight: 700; color: var(--text-primary); letter-spacing: 1px; }
+        .record-item .oid { font-size: 12px; color: var(--text-tertiary); background: rgba(255, 255, 255, 0.8); padding: 2px 10px; border-radius: 12px; border: 1px solid var(--separator); }
+        .reuse-tag { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 600; color: #5856D6; background: rgba(88, 86, 214, 0.10); border: 1px solid rgba(88, 86, 214, 0.22); padding: 2px 7px; border-radius: 10px; letter-spacing: 0; vertical-align: middle; }
+        .record-item .row-2 { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--text-secondary); }
+        
+        .record-item .row-3 { display: flex; justify-content: flex-end; font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
+
+        .badge-new { background: rgba(142, 142, 147, 0.15); color: var(--text-secondary); }
+        .badge-active { background: rgba(0, 122, 255, 0.12); color: var(--primary); }
+        .badge-done { background: rgba(52, 199, 89, 0.15); color: #1D8B3C; }
+        .badge-released { background: rgba(255, 59, 48, 0.12); color: var(--danger); }
+        .badge-expired { background: rgba(255, 149, 0, 0.15); color: #B25900; }
+
+        .code-text { font-family: 'SF Mono', 'Consolas', monospace; color: var(--primary); font-weight: 600; background: rgba(0, 122, 255, 0.08); padding: 2px 8px; border-radius: 6px; letter-spacing: 2px; }
+        .empty-state { text-align: center; padding: 40px 0; color: var(--text-tertiary); font-size: 14px; }
+        .empty-state .icon { font-size: 40px; display: block; margin-bottom: 12px; }
+
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--separator); flex-wrap: wrap; }
+        .btn-page { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--separator); background: var(--input-bg); color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: var(--font); min-height: 36px; }
+        .btn-page:hover:not(:disabled) { background: #fff; box-shadow: 0 2px 8px rgba(0,122,255,0.12); }
+        .btn-page:active:not(:disabled) { transform: scale(0.96); }
+        .btn-page:disabled { opacity: 0.4; cursor: not-allowed; color: var(--text-tertiary); }
+        .page-info { font-size: 13px; color: var(--text-secondary); font-weight: 500; padding: 0 8px; }
+        .page-info strong { color: var(--primary); font-weight: 700; font-size: 15px; }
+        .hint-text { font-size: 12.5px; color: var(--text-quaternary); text-align: center; margin-top: 10px; line-height: 1.6; }
+
+        /* ===== 折叠面板（iOS 风格：走真实高度 + 减速缓动 + 轻微上移淡入） ===== */
         .config-collapse {
             overflow: hidden;
-            transition: max-height 0.4s ease, margin-top 0.4s ease;
-            max-height: 1000px;
-            margin-top: 16px;
-        }
-        .config-collapse.hidden-content {
             max-height: 0;
+            opacity: 0;
+            transform: translateY(-8px);
             margin-top: 0;
-            visibility: hidden;
             pointer-events: none;
+            transition:
+                max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.22s ease,
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                margin-top 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .config-collapse.is-open {
+            opacity: 1;
+            transform: translateY(0);
+            margin-top: 12px;
+            pointer-events: auto;
+        }
+        /* 标题行右侧指示：箭头平滑旋转 + 文案切换 */
+        .config-toggle {
+            display: inline-flex; align-items: center; gap: 5px;
+            color: var(--text-tertiary); font-size: 13px; font-weight: 600;
+            transition: color 0.24s ease;
+        }
+        .config-toggle .chev {
+            display: inline-block; font-size: 10px; line-height: 1;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: rotate(0deg);
+        }
+        .config-toggle.is-open .chev { transform: rotate(180deg); }
+        /* 收起时卡片底部内边距同步收窄，避免高度突变（仅移动端有差异） */
+        #baseConfigCard { transition: box-shadow var(--transition), padding-bottom 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+        /* 标题行按压反馈 */
+        #baseConfigCard > .ios-card-header { transition: transform 0.16s ease; }
+        #baseConfigCard > .ios-card-header:active { transform: scale(0.985); }
+
+        /* ===== 批量接码 ===== */
+        .batch-phone-list {
+            display: flex; flex-direction: column; gap: 10px; margin-top: 16px;
+            max-height: 340px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
+        .batch-phone-list::-webkit-scrollbar { width: 4px; }
+        .batch-phone-list::-webkit-scrollbar-thumb { background: var(--separator); border-radius: 4px; }
+
+        .batch-item {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-sm);
+            padding: 12px 12px;
+            transition: background 0.2s;
+        }
+        .batch-item:hover { background: rgba(255, 255, 255, 0.85); }
+        .batch-item .batch-left {
+            display: flex; align-items: center; gap: 8px;
+            flex: 1; min-width: 0; flex-wrap: wrap;
+        }
+        .batch-item .batch-phone {
+            font-size: 15px; font-weight: 700; letter-spacing: 0.6px; color: var(--text-primary);
+            padding: 2px 8px; border-radius: 8px; background: rgba(0, 122, 255, 0.07);
+            cursor: pointer; transition: background 0.2s, transform 0.15s;
+            user-select: none; -webkit-user-select: none;
+        }
+        .batch-item .batch-phone:active { background: rgba(0, 122, 255, 0.2); transform: scale(0.96); }
+        .batch-item .batch-phone.waiting {
+            font-size: 12px; font-weight: 500; color: var(--text-tertiary);
+            background: transparent; cursor: default; letter-spacing: 0;
+        }
+        .batch-item .batch-code {
+            font-family: 'SF Mono', 'Consolas', monospace;
+            font-size: 13px; font-weight: 700; color: var(--primary);
+            background: rgba(0, 122, 255, 0.10);
+            padding: 3px 9px; border-radius: 8px; letter-spacing: 1.5px;
+            animation: codePop 0.28s ease;
+            cursor: pointer; transition: background 0.2s, transform 0.15s;
+            user-select: none; -webkit-user-select: none;
+        }
+        .batch-item .batch-code:active { background: rgba(0, 122, 255, 0.25); transform: scale(0.96); }
+        
+        @keyframes codePop {
+            0% { transform: scale(0.65); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .batch-item .batch-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .batch-item .batch-actions .btn {
+            padding: 4px 8px; min-height: 24px; font-size: 11px;
         }
 
+        /* ===== 底部导航栏 ===== */
         .bottom-nav {
-            position: relative;
-            flex: 0 0 auto;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            height: calc(60px + env(safe-area-inset-bottom));
-            padding-bottom: env(safe-area-inset-bottom);
-            background: rgba(255, 255, 255, 0.55);
-            backdrop-filter: blur(40px) saturate(200%);
-            -webkit-backdrop-filter: blur(40px) saturate(200%);
-            border-top: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            z-index: 1000;
+            position: relative; flex: 0 0 auto; display: flex; justify-content: space-around; align-items: center;
+            height: 60px; height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: 0; padding-bottom: env(safe-area-inset-bottom);
+            background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05); z-index: 1000;
         }
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: #8e8e93; font-size: 11px; font-weight: 500; cursor: pointer;
-            transition: all 0.3s ease; flex: 1; height: 100%;
-            touch-action: manipulation;
-        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #8e8e93; font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; flex: 1; height: 100%; touch-action: manipulation; }
         .nav-item.active { color: var(--primary); }
         .nav-item .icon { font-size: 22px; margin-bottom: 2px; transition: transform 0.3s ease; }
         .nav-item.active .icon { transform: translateY(-2px) scale(1.1); }
-        .nav-item .text { letter-spacing: 0.5px; }
+        .nav-item .text { letter-spacing: 0.5px; white-space: nowrap; }
 
+        /* ===== Toast ===== */
         .toast {
-            position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-30px); background: rgba(28,28,30,0.75);
-            backdrop-filter: blur(20px) saturate(180%); color: #fff; padding: 10px 24px; border-radius: 999px; font-size: 14px; font-weight: 600;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.2), inset 0 1px 1px rgba(255,255,255,0.2); z-index: 9999; opacity: 0; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); pointer-events: none; font-family: var(--font);
-            border: 1px solid rgba(255,255,255,0.1);
+            position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-30px); background: rgba(28,28,30,0.88);
+            backdrop-filter: blur(12px); color: #fff; padding: 10px 24px; border-radius: 999px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2); z-index: 9999; opacity: 0; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); pointer-events: none; font-family: var(--font);
         }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+        /* ===== 响应式 ===== */
         @media (max-width: 420px) {
-            .ios-card { padding: 14px 12px 16px; border-radius: var(--radius-sm); }
-            .ios-card-title { font-size: 14px; }
+            .ios-card { padding: 12px 12px 14px; }
+            .ios-card-title { font-size: 13px; }
             .btn { font-size: 12px; padding: 6px 12px; min-height: 32px; }
             .batch-row .btn { padding: 6px 12px; min-height: 32px; }
-            .form-group label { font-size: 12px; }
-            .form-group input { font-size: 13px; padding: 8px 10px; }
-            .ios-list-item { font-size: 12px; padding: 8px 10px; }
-            .admin-header-title { font-size: 18px; }
+            .form-group label { font-size: 11px; }
+            .form-group input { font-size: 12px; padding: 6px 10px; }
+            .ios-list-item { font-size: 11px; padding: 6px 10px; }
+            .admin-header-title { font-size: 16px; }
             .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
             .form-grid-2 .form-group.full-width { grid-column: span 1; }
             .view { padding: 12px 10px 16px; }
+            .record-item .phone { font-size: 14px; }
+            .stat-item { padding: 8px; min-width: 70px; }
+            .stat-item .num { font-size: 16px; }
+            .stat-item .label { font-size: 11px; }
+            .batch-item { padding: 10px 9px; gap: 8px; }
+            .batch-item .batch-phone { font-size: 13.5px; padding: 2px 6px; letter-spacing: 0.3px; }
+            .batch-item .batch-code { font-size: 12px; padding: 2px 7px; letter-spacing: 1px; }
+            .batch-item .batch-actions { gap: 4px; }
+            .batch-item .batch-actions .btn { padding: 4px 6px; font-size: 10.5px; }
+            .nav-item .text { font-size: 10px; letter-spacing: 0; }
+        }
+
+        /* ===== v3 · 紧凑间距布局 + 功能卡片（覆盖上方旧紧凑规则） ===== */
+        .view { padding: 14px 12px 18px; }
+        .ios-card { padding: 13px 14px 15px; margin-bottom: 11px; border-radius: 16px; }
+        .ios-card-header { margin-bottom: 10px; }
+        .ios-card-title { font-size: 15px; }
+        .ios-card-title .emoji { font-size: 17px; }
+        .form-group { margin-bottom: 11px; }
+        .form-group label { font-size: 12px; margin-bottom: 5px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 9px 12px; font-size: 13px; border-radius: 10px;
+            background: var(--input-bg); border: 1px solid var(--separator);
+            color: var(--text-primary); outline: none; transition: all var(--transition); font-family: var(--font);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.12); background: #fff;
+        }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-quaternary); }
+        .form-grid-2 { gap: 11px; }
+        .btn { min-height: 38px; padding: 9px 16px; font-size: 13px; }
+        .btn-sm { min-height: 27px; padding: 4px 11px; font-size: 11.5px; }
+        .btn-ghost { min-height: 32px; }
+        .btn-copy { padding: 8px 12px; font-size: 12.5px; }
+        .batch-row { gap: 10px; }
+        .batch-row .btn { min-height: 38px; }
+        .alert { padding: 9px 12px; font-size: 12.5px; margin-top: 10px; }
+        .search-box { margin-bottom: 14px; padding: 9px 14px; }
+        .stats-bar { gap: 10px; margin-bottom: 14px; }
+        .stat-item { padding: 11px 12px; }
+        .stat-item .num { font-size: 19px; }
+        .record-list { gap: 10px; }
+        .record-item { padding: 12px 14px; gap: 8px; border-radius: var(--radius-sm); }
+        .record-item .phone { font-size: 14.5px; }
+        .ios-list { margin-top: 10px; }
+        .ios-list-item { padding: 9px 12px; }
+        .order-link-box { padding: 9px 12px; margin: 9px 0 8px; font-size: 12px; line-height: 1.6; }
+        .pagination { margin-top: 16px; padding-top: 14px; }
+        .btn-page { min-height: 36px; padding: 8px 15px; }
+        .empty-state { padding: 34px 0; }
+        .config-collapse.is-open { margin-top: 12px; }
+
+        /* --- 间距/文案辅助类（供内联改造后使用） --- */
+        .gap-top { margin-top: 14px; }
+        .copy-hint { font-size: 12px; color: var(--text-tertiary); margin: 10px 0 6px; }
+
+        /* 标题行：标签在左、补充说明在右，省掉一整行高度 */
+        .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+        .label-row label { margin-bottom: 0; flex-shrink: 0; }
+        .label-row .hint-inline {
+            flex: 1; min-width: 0; text-align: right;
+            font-size: 11px; color: var(--text-quaternary);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* 字段标签后的灰色小字说明（如「手机号 · 拉黑号码」） */
+        .label-sub { font-size: 10.5px; color: var(--text-quaternary); font-weight: 400; }
+
+        /* 始终两列的小并排容器（号码倒计时 + 多次接码），不随 form-grid-2 降级 */
+        .grid-2-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+        .grid-2-inline .batch-row { gap: 6px; }
+        .grid-2-inline .batch-row .btn { min-width: 0; padding: 7px 7px; font-size: 11.5px; }
+
+        /* --- 公告卡片辅助样式（沿用 ios-card 原生主题） --- */
+        .notice-status { font-size: 12px; color: var(--text-tertiary); font-weight: 400; }
+        .notice-status.is-on { color: #1d8b3c; font-weight: 600; }
+        .notice-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .notice-tip { font-size: 12px; color: var(--text-tertiary); }
+        .notice-counter { font-size: 11px; color: var(--text-quaternary); font-weight: 600; }
+        .notice-sample { border: none; background: transparent; color: var(--primary); font-size: 12px; font-weight: 500; cursor: pointer; padding: 2px 0; font-family: var(--font); }
+        .notice-sample:hover { text-decoration: underline; }
+        .notice-preview-wrap { margin: 18px 0; }
+        .notice-preview-label { font-size: 12.5px; color: var(--text-tertiary); margin-bottom: 9px; }
+        .notice-preview-box {
+            padding: 11px 13px 11px 32px; background: linear-gradient(135deg, rgba(255,149,0,0.10), rgba(255,149,0,0.04));
+            border: 1.5px solid rgba(255,149,0,0.3); border-radius: var(--radius-sm);
+            font-size: 13.5px; color: #B25900; font-weight: 600; line-height: 1.55;
+            white-space: pre-wrap; word-break: break-word; position: relative; min-height: 42px;
+        }
+        .notice-preview-box::before { content: "📢"; position: absolute; top: -9px; left: 12px; background: #fff; padding: 0 4px; font-size: 15px; border-radius: 4px; }
+        .notice-preview-box.is-empty { color: var(--text-quaternary); font-weight: 400; background: var(--input-bg); border: 1px dashed var(--separator); }
+        .notice-preview-box.is-empty::before { content: "👀"; }
+
+        /* --- 手机端（≤480px，覆盖 390/412/430 宽机型）：中等紧凑，一屏能多放 --- */
+        @media (max-width: 480px) {
+            .view { padding: 9px 10px 14px; }
+            .ios-card { padding: 12px 12px 13px; margin-bottom: 8px; border-radius: 16px; }
+            .ios-card.is-collapsed { padding-bottom: 4px; }
+            .ios-card-header { margin-bottom: 8px; }
+            .ios-card-title { font-size: 14.5px; }
+            .ios-card-title .emoji { font-size: 16px; }
+            .admin-header-card { padding: 10px 12px; }
+            .admin-header-title { font-size: 16px; }
+            .form-group { margin-bottom: 9px; }
+            .form-group label { font-size: 11.5px; margin-bottom: 4px; }
+            .form-group input, .form-group select, .form-group textarea { padding: 8px 10px; font-size: 12.5px; border-radius: 10px; }
+            /* 表单分组要自己叠间距，避免 margin-bottom 与 gap-top 双重叠加出现大空白 */
+            .form-group.gap-top { margin-top: 6px; margin-bottom: 0; }
+            .gap-top { margin-top: 9px; }
+            .copy-hint { font-size: 11.5px; margin: 8px 0 5px; }
+            .btn { min-height: 34px; padding: 7px 12px; font-size: 12px; }
+            .btn-block { min-height: 38px; }
+            .btn-sm { min-height: 26px; padding: 4px 10px; font-size: 11px; }
+            .btn-copy { padding: 7px 9px; font-size: 11.5px; }
+            .batch-row { gap: 8px; }
+            .batch-row .btn { min-height: 34px; }
+            .alert { padding: 7px 9px; font-size: 11.5px; margin-top: 8px; }
+            .order-link-box { padding: 9px 10px; font-size: 12px; line-height: 1.55; max-height: 110px; margin: 9px 0 8px; }
+            .search-box { padding: 8px 13px; margin-bottom: 12px; }
+            .search-box input { font-size: 13px; }
+            .stats-bar { gap: 9px; margin-bottom: 12px; }
+            .stat-item { padding: 10px 8px; }
+            .stat-item .num { font-size: 18px; }
+            .record-list { gap: 9px; }
+            .record-item { padding: 12px; gap: 7px; }
+            .record-item .phone { font-size: 15px; }
+            .record-item .row-2 { font-size: 12.5px; }
+            .record-item .row-3 { font-size: 11.5px; margin-top: 2px; }
+            .ios-list { margin-top: 10px; }
+            .ios-list-item { padding: 8px 11px; font-size: 12px; }
+            .batch-phone-list { gap: 8px; margin-top: 12px; }
+            .batch-item { padding: 8px 9px; gap: 6px; }
+            .pagination { margin-top: 14px; padding-top: 12px; gap: 8px; }
+            .btn-page { min-height: 36px; padding: 8px 14px; font-size: 12.5px; }
+            .empty-state { padding: 32px 0; }
+            .hint-text { font-size: 11px; margin-top: 4px; line-height: 1.45; }
+            .label-row { margin-bottom: 4px; gap: 6px; }
+            .label-row .hint-inline { font-size: 10px; }
+            .bottom-nav { height: 54px; height: calc(54px + env(safe-area-inset-bottom)); }
+            .nav-item .icon { font-size: 20px; }
+            .nav-item .text { font-size: 10px; }
+            .notice-toolbar { margin-top: 8px; }
+            .notice-preview-wrap { margin: 12px 0; }
+            .notice-preview-box { padding: 9px 11px 9px 30px; font-size: 12.5px; min-height: 38px; }
+            .config-collapse.is-open { margin-top: 12px; }
+        }
+
+        /* 单列时不要再叠加横向 gap，避免行距过大 */
+        @media (max-width: 420px) {
+            .form-grid-2 { gap: 0; }
         }
     </style>
 </head>
-<body>
+<body data-page-node-id="e34yr7oFZFhdFIspoC9uq2">
 
-    <div id="toast" class="toast"></div>
+    <div data-page-node-id="jfexrtWaCDYYDbclYAVIN4" id="toast" class="toast"></div>
 
-    <!-- 登录页 -->
-    <div id="loginBox">
-        <div class="logo">📱</div>
-        <div class="sub">管理面板</div>
-        <div class="form-group">
-            <label>密码</label>
-            <input type="password" id="loginPass" placeholder="请输入管理密码" onkeydown="if(event.key==='Enter')checkLogin()">
+    <!-- 密码锁屏 -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <div class="login-title">🔒 管理面板</div>
+            <div class="login-sub">请输入访问密码（也可直接输入管理密钥）</div>
+            <input type="password" id="loginPassword" class="login-input" placeholder="访问密码 / 管理密钥" autocomplete="off">
+            <div id="loginError" class="login-error hidden">密码错误，请重试</div>
+            <button class="btn btn-primary btn-block" id="loginBtn" style="margin-top:14px;">进入</button>
         </div>
-        <div class="remember-row">
-            <input type="checkbox" id="rememberMe">
-            <label for="rememberMe">记住密码</label>
-        </div>
-        <button class="btn-primary" onclick="checkLogin()">登录</button>
-        <div id="loginError" class="alert-error hidden">密码错误，请重试</div>
     </div>
 
     <!-- 主应用区 -->
-    <div id="adminBox" class="hidden">
-
+    <div data-page-node-id="SiDKtweOGWcHxqYCBt0mac" id="adminBox">
+        
         <!-- ============ Tab 1: 接码 ============ -->
-        <div id="tab-receive" class="view active">
-            <div class="ios-card admin-header-card">
-                <div class="admin-header-left">
-                    <div class="admin-header-title">⚙️ 管理</div>
-                    <div class="admin-balance-row">
-                        <span>余额:</span>
-                        <span class="balance-value" id="balanceAmount">--</span>
-                        <button class="btn btn-secondary btn-sm" style="padding: 2px 8px; min-height: 22px; font-size: 11px;" onclick="fetchBalance(false)">刷新</button>
+        <div data-page-node-id="8IfrTSGY8WWcGTYfrtmMtM" id="tab-receive" class="view active">
+            <div data-page-node-id="lRVf389jMr8Go6ARjNNKXt" class="ios-card admin-header-card">
+                <div data-page-node-id="T9qre5cFSMqlituNjIurD1" class="admin-header-left">
+                    <div data-page-node-id="QEPWBPro3yDS6y517ofLj9" class="admin-header-title">⚙️ 管理</div>
+                    <div data-page-node-id="3YPqaq7nWBZg4Bypr48bVa" class="admin-balance-row">
+                        <span data-page-node-id="hRHzuiH6PYBX7xsvQqVJvM">余额:</span>
+                        <span data-page-node-id="QYxwn9c7PrDawtH5GcjchJ" class="balance-value" id="balanceAmount">--</span>
+                        <button data-page-node-id="1fXsboEwNpXheXk521ZZy1" class="btn btn-secondary btn-sm" onclick="fetchBalance()" style="padding:2px 8px;min-height:22px;font-size:11px">刷新</button>
                     </div>
-                    <div id="balanceError" class="hidden alert alert-error" style="margin-top: 4px; padding: 4px 8px; font-size: 11px;"></div>
-                </div>
-                <div class="admin-header-right">
-                    <button class="btn btn-ghost" onclick="logout()">退出管理</button>
+                    <div data-page-node-id="HtbrFFhXjBUSune3D3xLIq" id="balanceError" class="hidden alert alert-error" style="margin-top:4px;padding:4px 8px;font-size:11px"></div>
                 </div>
             </div>
 
-            <!-- 基础配置（折叠面板） -->
-            <div class="ios-card">
+            <div data-page-node-id="lAQ1xyy4BowPXRqIXLUiPg" id="baseConfigCard" class="ios-card is-collapsed">
                 <div class="ios-card-header" style="cursor: pointer; margin-bottom: 0;" onclick="toggleBaseConfig()">
                     <span class="ios-card-title"><span class="emoji">⚙️</span> 基础配置</span>
-                    <span id="baseConfigToggleIcon" style="color: var(--text-tertiary); font-size: 13px; font-weight: 600;">▼ 展开</span>
+                    <span id="baseConfigToggleIcon" class="config-toggle"><span class="chev">▾</span><span class="toggle-label">展开</span></span>
                 </div>
-                <div id="baseConfigContent" class="config-collapse hidden-content">
-                    <div class="form-grid-2">
-                        <div class="form-group">
-                            <label>项目 ID (SID)</label>
-                            <input type="text" id="configSid" placeholder="24085">
-                        </div>
-                        <div class="form-group">
-                            <label>号码类型 (ascription)</label>
-                            <select id="configAscription">
-                                <option value="">不限（留空）</option>
-                                <option value="1">1 - 只取虚拟</option>
-                                <option value="2">2 - 只取实卡</option>
+                <div data-page-node-id="5sNXZI5X6ZEe0LgMzeZqWH" id="baseConfigContent" class="config-collapse">
+                    <div data-page-node-id="D3xpRl2ajAl8qYUADiDT9x" class="form-grid-2">
+                        <div data-page-node-id="2Dy20UqH852EKaQy0ZAIVg" class="form-group"><label data-page-node-id="vHI0SuHj8Gv2nBbmf0yqR8">项目 ID</label><input data-page-node-id="S2iCRzd90jZ4OGHhbTfbTp" type="text" id="configSid" inputmode="numeric" placeholder="豪猪后台项目列表里的数字，如 24555"><div id="sidSyncHint" style="margin-top:4px;font-size:11px;line-height:1.4;color:var(--text-tertiary);">正在读取云端配置…</div></div>
+                        <div data-page-node-id="ECeEP3ucg27gnc8iN0sfJ5" class="form-group"><label data-page-node-id="TdYSCJwSTXMOq8Kfb6VmUP">号码类型 (ascription)</label>
+                            <select data-page-node-id="o5BLaOkGT1Lw4BQ0OmgKM6" id="configAscription">
+                                <option data-page-node-id="TDFvjwix5PGp5RM5ULFOwu" value="">不限（留空）</option>
+                                <option data-page-node-id="Btz7cKCFWZVwRKALq6Rrvr" value="1">1 - 只取虚拟</option>
+                                <option data-page-node-id="i4upjhKXp8ImKthAwh0YDY" value="2">2 - 只取实卡</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label>只取号段 (paragraph)</label>
-                            <input type="text" id="configParagraph" placeholder="留空限制，如133">
-                        </div>
-                        <div class="form-group">
-                            <label>排除号段 (exclude)</label>
-                            <input type="text" id="configExclude" placeholder="留空限制，如170">
-                        </div>
-                        <div class="form-group full-width">
-                            <label>对接码 (uid)</label>
-                            <input type="text" id="configUid" placeholder="留空为不限制，只取该对接码号码">
-                        </div>
+                        <div data-page-node-id="qp7hnDdUwcmPRzlnhtWGDX" class="form-group"><label data-page-node-id="p6Z1f00aWVgPXaHOWw8bPP">只取号段 (paragraph)</label><input data-page-node-id="JhWAjtRwlvTW8iTZOWzkAr" type="text" id="configParagraph" placeholder="留空限制，如133"></div>
+                        <div data-page-node-id="kGuQ8HHKJUtnK9CzKEFE3h" class="form-group"><label data-page-node-id="58dyn6LM2ny7TPgPeSxT3S">排除号段 (exclude)</label><input data-page-node-id="RoVJW63w7RRq7bQ183gxcl" type="text" id="configExclude" placeholder="留空限制，如170"></div>
+                        <div data-page-node-id="Bsv7OcCoo7bNS6YPxRvjFy" class="form-group full-width"><label data-page-node-id="sYsUOHtUXYqtJs0ZNSfaWr">对接码 (示例：24555-RQUBO7NB3J)</label><input data-page-node-id="CIGNEJhpAV3wp7OpmpVaSq" type="text" id="configUid" placeholder="留空为不限制，只取该对接码号码"></div>
                     </div>
-                    <button class="btn btn-primary btn-block" onclick="saveBaseConfig()" style="margin-top: 12px;">保存基础配置</button>
-                    <div id="baseSaveResult" class="hidden alert alert-success" style="margin-top: 10px;">✅ 基础配置已保存</div>
+                    <button data-page-node-id="QtZFxwatHaTwbdl1zibwe1" class="btn btn-primary btn-block" onclick="saveBaseConfig()">保存基础配置</button>
+                    <div data-page-node-id="AgBj2sUAE6B3pDl25na64b" id="baseSaveResult" class="hidden alert alert-success">✅ 基础配置已保存</div>
+
+                    <!-- 自检：确认项目ID是否属于本账号 / 实际试取一次号 -->
+                    <div style="display:flex; gap:8px; margin-top:10px;">
+                        <button class="btn btn-secondary" style="flex:1; font-size:13px; padding:10px 6px;" onclick="checkProjectIds()">🔍 检查项目ID</button>
+                        <button class="btn btn-secondary" style="flex:1; font-size:13px; padding:10px 6px;" onclick="testFetchPhone()">📞 试取一次号</button>
+                    </div>
+                    <div id="projectCheckResult" class="hidden" style="margin-top:10px; font-size:12px; line-height:1.55; background:rgba(0,0,0,0.03); border-radius:10px; padding:10px 12px; word-break:break-all;"></div>
                 </div>
             </div>
 
-            <!-- 订单创建 -->
-            <div class="ios-card">
-                <div class="ios-card-header" style="margin-bottom: 10px;">
+            <div data-page-node-id="CWdxpT6ispG4e9E1CO2NDK" class="ios-card">
+                <div class="ios-card-header">
                     <span class="ios-card-title"><span class="emoji">📱</span> 订单创建</span>
+                    <span class="ios-card-sub" id="ttlCurrentBadge">180 秒</span>
                 </div>
-
-                <button class="btn btn-primary btn-block" onclick="createSingleOrder()">创建新订单</button>
-
-                <div class="form-group" style="margin-top: 12px; margin-bottom: 12px;">
-                    <label>批量创建</label>
-                    <div class="batch-row">
-                        <input type="number" id="batchCount" min="1" max="50" value="5">
-                        <button class="btn btn-primary" onclick="createBatchOrders()">批量创建</button>
+                <button data-page-node-id="NI5UTBKhvXrML5nUQLQrSJ" class="btn btn-primary btn-block" onclick="createSingleOrder()">创建新订单</button>
+                <div class="grid-2-inline gap-top">
+                    <div data-page-node-id="EmlTaQFI5Cxj8YYAv7FS4D" class="form-group">
+                        <label data-page-node-id="mpmBF7gBydljk7bOjtTV5x">号码倒计时</label>
+                        <div data-page-node-id="hPLghihlXbrxokVSusBGJB" class="batch-row">
+                            <input data-page-node-id="JfpNk5xiO7p6SPCAV4FNp0" type="number" id="customOrderTtl" min="30" max="3600" value="180" placeholder="默认 180 秒">
+                            <button data-page-node-id="dLr9Re3I0l4E0MNsSFDUZb" class="btn btn-primary" onclick="saveTtlSetting()">保存</button>
+                        </div>
                     </div>
-                </div>
-
-                <div class="form-group" style="margin-top: 0; margin-bottom: 0;">
-                    <label>指定号码创建</label>
-                    <div class="batch-row">
-                        <input type="text" id="customOrderPhone" placeholder="输入要指定的手机号">
-                        <button class="btn btn-primary" onclick="createCustomPhoneOrder()">指定创建</button>
-                    </div>
-                </div>
-
-                <div id="orderResult" class="hidden" style="margin-top: 10px;">
-                    <div class="alert alert-success" id="orderSuccessMsg" style="margin-top:0; padding: 6px 10px; font-size: 12px;">✅ 订单已创建</div>
-                    <div style="font-size:12px;color:var(--text-tertiary);margin:4px 0 2px;">复制链接发送给买家：</div>
-                    <div class="order-link-box" id="orderLinkText" style="max-height: 100px; padding: 8px 10px; font-size: 12px;"></div>
-                    <button class="btn-copy" onclick="copyText('orderLinkText')" style="padding: 4px 12px; font-size: 12px;">📋 复制链接</button>
-                </div>
-            </div>
-
-            <!-- 释放链接 -->
-            <div class="ios-card">
-                <div class="ios-card-header" style="margin-bottom: 10px;">
-                    <span class="ios-card-title"><span class="emoji">🔒</span> 释放链接</span>
-                    <span class="ios-card-sub">使订单失效</span>
-                </div>
-                <div class="batch-row">
                     <div class="form-group">
-                        <label>订单号</label>
-                        <input type="text" id="lockOid" placeholder="HZxxxxx">
+                        <div class="label-row">
+                            <label>多次接码</label>
+                            <span class="hint-inline">≥2 沿用同号</span>
+                        </div>
+                        <div class="batch-row">
+                            <input type="number" id="customMaxRecv" min="1" max="20" value="1" placeholder="1 = 单次接码">
+                            <button class="btn btn-primary" onclick="saveMaxRecvSetting()">保存</button>
+                        </div>
                     </div>
-                    <button class="btn btn-danger" onclick="lockOrder()">释放</button>
                 </div>
-                <div id="lockResult" class="hidden alert" style="margin-top:10px;"></div>
+                <div data-page-node-id="NNWIDNEJkKpSK0V5bRxNaq" class="form-group gap-top">
+                    <label data-page-node-id="ogv3fJoleikkazQfWHMuk1">批量创建</label>
+                    <div data-page-node-id="JnTjYiqaZ4rsotAdzwZw6A" class="batch-row">
+                        <input data-page-node-id="Dgl5G3S16wnlr1LBFOp9Qv" type="number" id="batchCount" min="1" max="50" value="5">
+                        <button data-page-node-id="kbvlTlrfjce3F8GYv8fUeY" class="btn btn-primary" onclick="createBatchOrders()">批量创建</button>
+                    </div>
+                </div>
+                <div data-page-node-id="fLDf9JdxD7UJTDxFIKX2OB" class="form-group gap-top" style="margin-bottom:0">
+                    <label data-page-node-id="1jaeRo5vJphcSCgZQYQTT2">指定号码创建</label>
+                    <div data-page-node-id="EvNwxoItj4zRQu4cO5jKhP" class="batch-row">
+                        <input data-page-node-id="yvaJtOSOlbG6jsB0rw6aIa" type="text" id="customOrderPhone" placeholder="输入要指定的手机号">
+                        <button data-page-node-id="AfxaKtHKe14GpNHxeZIR0A" class="btn btn-primary" onclick="createCustomPhoneOrder()">指定创建</button>
+                    </div>
+                </div>
+                <div data-page-node-id="HkxJxE5b1TEbpEiodjrXlY" id="orderResult" class="hidden gap-top">
+                    <div data-page-node-id="uJdtyZxJXZopOuBE4CUKWj" class="alert alert-success" id="orderSuccessMsg" style="margin-top:0">✅ 订单已创建</div>
+                    <div data-page-node-id="cBjr9FfjqVlT0TBNH1HknV" class="copy-hint">复制链接发送给买家：</div>
+                    <div data-page-node-id="IEMqkme8tlGGJVvptzjYBb" class="order-link-box" id="orderLinkText"></div>
+                    <div data-page-node-id="oEBqMWBlcjT07xZnkPkbNk" style="display:flex;gap:8px;margin-top:8px">
+                        <button data-page-node-id="uKVv6lPXncKDzfufXGFp5K" class="btn-copy" onclick="copyText('orderLinkText')" style="flex:1">📋 复制链接</button>
+                    </div>
+                </div>
+                <div data-page-node-id="Hb9dUu7YbQ0YhWv7KpE1mZ" id="apiErrorBox" class="hidden" style="margin-top:10px;">
+                    <div class="alert alert-error" id="apiErrorMsg" style="margin-top:0"></div>
+                    <div style="font-size:11px;color:var(--text-tertiary);margin:8px 0 4px;">云端返回详情（排查用，可截图）</div>
+                    <pre id="apiErrorDebug" style="margin:0;padding:8px 10px;background:rgba(0,0,0,0.04);border-radius:8px;font-size:10.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;user-select:all;"></pre>
+                </div>
             </div>
 
+            <div data-page-node-id="KmSSGuJJlWjUH54DHFYPP5" class="ios-card">
+                <!-- 合并卡片：释放链接在上，拉黑号码在下 -->
+                <div data-page-node-id="57hCccqm7NjfHLh19Sy6xE" class="batch-row">
+                    <div data-page-node-id="N1wp57ZRdoZgDLTiRF2ybr" class="form-group"><label data-page-node-id="8bokxSjEAHI9GYS9KTE0o7">订单号 <span class="label-sub">· 释放链接</span></label><input data-page-node-id="L27nEGW57pV5iuapipyRnI" type="text" id="lockOid" placeholder="HZxxxxx"></div>
+                    <button data-page-node-id="UKtAtMYDmJakAxBLlycx2k" class="btn btn-danger" onclick="lockOrder()">释放</button>
+                </div>
+                <div data-page-node-id="Z5qTmXyhT21ReyYdeBmacC" id="lockResult" class="hidden alert"></div>
+
+                <div class="batch-row" style="margin-top:12px;">
+                    <div class="form-group"><label>手机号 <span class="label-sub">· 拉黑号码</span></label><input type="text" id="blockPhoneInput" inputmode="numeric" placeholder="要拉黑的 11 位手机号"></div>
+                    <button class="btn btn-danger" onclick="blockPhoneByInput()">拉黑</button>
+                </div>
+                <div id="blockResult" class="hidden alert"></div>
+            </div>
         </div>
 
         <!-- ============ Tab 2: 记录 ============ -->
-        <div id="tab-record" class="view">
-            <div class="ios-card">
-                <div class="ios-card-header">
-                    <span class="ios-card-title"><span class="emoji">📲</span> 已获取手机号订单</span>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button class="btn btn-secondary btn-sm" onclick="loadActiveOrders(true)">刷新</button>
-                        <button class="btn btn-danger btn-sm" onclick="releaseAllOrders()">一键释放</button>
+        <div data-page-node-id="DpeqQGbkhXh2Fg4pF6ApO6" id="tab-record" class="view">
+            <!-- 卡片1：活跃订单 -->
+            <div data-page-node-id="JA0bpGZATyQr3TdFb2bN9c" class="ios-card">
+                <div data-page-node-id="IXQfEN2BbBPanYH72tE6af" class="ios-card-header">
+                    <span data-page-node-id="6FlrKnlLFl2UVaDZ5i2Ntx" class="ios-card-title"><span data-page-node-id="ld5ox8LwQQ5XUi6pHhauIz" class="emoji">📲</span> 已获取手机号订单</span>
+                    <div data-page-node-id="jAd9HCYO6gRkuXdjC40UND" style="display:flex;gap:6px;flex-wrap:wrap">
+                        <button data-page-node-id="uXdT1S3sbZt3Pl00LudPss" class="btn btn-secondary btn-sm" onclick="loadActiveOrders(false)">刷新</button>
+                        <button data-page-node-id="gRD8UwHfvy2uU2ZSLtZJpu" class="btn btn-danger btn-sm" onclick="releaseAllOrders()">一键释放</button>
                     </div>
                 </div>
-                <div class="ios-list" id="activeOrderList">
-                    <div class="list-empty">加载中…</div>
+                <div data-page-node-id="WgfgIkBdLzQvALAXOyvLpF" class="ios-list" id="activeOrderList">
+                    <div data-page-node-id="yfj9YxpWj2Y4qwLkllcKXo" class="list-empty">加载中…</div>
                 </div>
             </div>
 
-            <div class="ios-card">
-                <div class="ios-card-header">
-                    <span class="ios-card-title"><span class="emoji">📋</span> 验证码记录</span>
-                    <button class="btn btn-secondary btn-sm" onclick="loadLogs(true)">刷新</button>
+            <!-- 卡片2：历史记录 -->
+            <div data-page-node-id="5X7ZoBLGQp0H5MviOs9hv7" class="ios-card">
+                <div data-page-node-id="TrhXouMsdBsp1ScmZkMRsv" class="ios-card-header">
+                    <span data-page-node-id="6PiVivNcNoBzrCuKaJwzxz" class="ios-card-title"><span data-page-node-id="9qh9Yc9ETAGwHxsEuGmPFq" class="emoji">📋</span> 获取记录</span>
+                    <button data-page-node-id="Ol4bpvNiFl6teROnCs0mWd" class="btn btn-secondary btn-sm" onclick="loadRecords()" id="refreshRecordsBtn">刷新数据</button>
                 </div>
-                <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:6px;">手机号 · 时间</div>
-                <div class="ios-list" id="logListContainer">
-                    <div class="list-empty">加载中…</div>
+                <div data-page-node-id="gd6N9d1ZK4pwIl5CWQa7il" class="search-box">
+                    <span data-page-node-id="vhun4EApNPEhLo4VR6DFZ2">🔍</span>
+                    <input data-page-node-id="mMd5u2xTvMBDJ4BUO9GkOa" type="text" id="searchInput" placeholder="本页内搜索订单号或手机号..." oninput="filterRecords()">
                 </div>
+                <div data-page-node-id="qQrBWtxY2t0UVycAJ44BdA" class="stats-bar">
+                    <div data-page-node-id="FAwniffbfUNF0WSJQWYk29" class="stat-item"><div data-page-node-id="uF9qXXkUiiMQMIHKvVpxdz" class="num" id="totalCount">0</div><div data-page-node-id="sgLZSWKZwG8dq50zDCRTU3" class="label">本页记录</div></div>
+                    <div data-page-node-id="wbEHlQXuX85ayS2FCRQegF" class="stat-item"><div data-page-node-id="DQvNH2MxY2RHYrZvET2qsV" class="num" id="doneCount">0</div><div data-page-node-id="7rGxYhIRPhg5G2lY27vLv6" class="label">本页已完成</div></div>
+                    <div data-page-node-id="ws54AUhhOUgAjw9AkuqS8F" class="stat-item"><div data-page-node-id="6btCUF4HjC0ST7muYciwkp" class="num" id="activeCount">0</div><div data-page-node-id="lpuHaf6csWV7XkU0tWommE" class="label">本页等待中</div></div>
+                </div>
+                <div data-page-node-id="YbCJs0Sx64KdmHyk3HBSd2" class="record-list" id="recordList">
+                    <div data-page-node-id="ug1h6krZ2Uz8AZ9MMao70k" class="empty-state"><span data-page-node-id="sC0MPUlq5j9j3fozlmYGws" class="icon">📭</span>点击“刷新数据”加载历史记录</div>
+                </div>
+                <div data-page-node-id="CHDCdgigcE1qWRyATXz8FH" class="pagination">
+                    <button data-page-node-id="hz4LDwqT1RKQLlWBiptLGt" class="btn-page" id="prevBtn" onclick="prevPage()" disabled="">← 上一页</button>
+                    <span data-page-node-id="odmJ4fnUbymmyyHPD1k9a3" class="page-info">第 <strong data-page-node-id="uukiLcuvEJRZfJ0soDLasy" id="pageNum">1</strong> 页</span>
+                    <button data-page-node-id="7Oo85xGTjR2zKt7OXjAYvV" class="btn-page" id="nextBtn" onclick="nextPage()" disabled="">下一页 →</button>
+                </div>
+                <div data-page-node-id="2VOrQU8KEOnkdqwsTLC0Tk" class="hint-text">每页 20 条 · 搜索仅作用于当前页</div>
             </div>
         </div>
 
-        <!-- ============ Tab 3: 我的 ============ -->
-        <div id="tab-profile" class="view">
-            <div class="ios-card">
-                <div class="ios-card-header">
-                    <span class="ios-card-title"><span class="emoji">🔑</span> API 账号配置</span>
+        <!-- ============ Tab 3: 批量接码 ============ -->
+        <div data-page-node-id="rtFNLOgXvT7Sg6g0G40hYR" id="tab-batch" class="view">
+            <div data-page-node-id="EdZRhSzW7Kzky4UpMDcbeE" class="ios-card">
+                <div data-page-node-id="25foxcAjGwtMkXALNpaOyB" class="ios-card-header">
+                    <span data-page-node-id="R5GgrJC8Fs1aSOyys830sI" class="ios-card-title"><span data-page-node-id="vyPpBFeZJM6icbSbKxWRe9" class="emoji">⚡</span> 批量接码</span>
+                    <div data-page-node-id="6POljZKWrz7D6uyyt3s06t" style="display:flex;align-items:center;gap:8px">
+                        <span data-page-node-id="rYghJbYcZMCJAOS02CuTmQ" class="ios-card-sub" id="batchStatusText"></span>
+                        <button data-page-node-id="kyCXFO7uqLEPWenRwhULkI" class="btn btn-secondary btn-sm" onclick="clearBatchList()">清空</button>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>API 账号 (User)</label>
-                    <input type="text" id="configApiUser" placeholder="输入接码平台账号">
+                <div data-page-node-id="2L9BwFTL1ii0C60SmiZteN" class="batch-row">
+                    <div data-page-node-id="eXuBv86EnuKSTLGAS4flcD" class="form-group">
+                        <label data-page-node-id="8jjYb1KyyUMGTWYQCARHCU">获取数量</label>
+                        <input data-page-node-id="ZGrSAsFruIWOPQpgU0FvB0" type="number" id="batchFetchCount" min="1" max="20" value="5">
+                    </div>
+                    <button data-page-node-id="5fiXWvSL4yHS80ZL3wG3FK" class="btn btn-primary" id="batchFetchBtn" onclick="startBatchFetch()">开始获取</button>
                 </div>
-                <div class="form-group">
-                    <label>API 密码 (Pass)</label>
-                    <input type="password" id="configApiPass" placeholder="输入接码平台密码">
+                <div data-page-node-id="ClwUnCt3fWlw5ISVHtxkPI" class="batch-phone-list" id="batchPhoneList">
+                    <div data-page-node-id="w06zmSL0Kkqo9eeFQcaqQK" class="list-empty">点击“开始获取”批量创建订单</div>
                 </div>
-                <button class="btn btn-primary btn-block" onclick="saveApiConfig()" style="margin-top: 6px;">保存 API 配置</button>
-                <div id="apiSaveResult" class="hidden alert alert-success" style="margin-top: 10px;">✅ API 配置已保存</div>
-                <div class="alert alert-info" style="margin-top: 10px; font-size: 11px;">
-                    💡 配置会同步保存到云端，换设备/浏览器后自动恢复
-                </div>
-            </div>
-
-            <div class="ios-card" style="text-align: center;">
-                <button class="btn btn-danger btn-block" onclick="logout()" style="padding: 12px; font-size: 15px;">退出登录</button>
+                <div data-page-node-id="rxL4nKYGzjHgE6SndPUuTO" class="hint-text">手机号/验证码可单击复制 · 右侧可释放或建链</div>
             </div>
         </div>
 
-        <!-- 底部导航栏 -->
-        <nav class="bottom-nav">
-            <div class="nav-item" data-target="tab-record" onclick="switchTab('tab-record', this)">
-                <span class="icon">📋</span>
-                <span class="text">记录</span>
+        <!-- ============ Tab 4: 我的 ============ -->
+        <div data-page-node-id="d7fRyROgTsK1zR6DEtrn4X" id="tab-profile" class="view">
+            <div class="ios-card">
+                <div class="ios-card-header"><span class="ios-card-title"><span class="emoji">🔐</span> 管理密钥</span><span class="ios-card-sub">保护后台接口</span></div>
+                <div class="form-group">
+                    <label>管理密钥 (adminKey)</label>
+                    <input type="password" id="adminKeyInput" placeholder="与云端环境变量 ADMIN_KEY 保持一致">
+                    <div id="adminKeyHint" style="margin-top:5px;font-size:11px;line-height:1.5;color:var(--text-tertiary);">换设备时只需填这一项：账号、密码、项目ID、对接码会自动从云端取回。密钥只保存在本机浏览器。</div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="saveAdminKey()">保存并恢复云端配置</button>
+                <button class="btn btn-secondary btn-block" style="margin-top:8px" onclick="restoreConfigFromCloud()">🔄 从云端恢复全部配置</button>
+                <div id="adminKeyResult" class="hidden alert alert-success">✅ 管理密钥已保存</div>
             </div>
-            <div class="nav-item active" data-target="tab-receive" onclick="switchTab('tab-receive', this)">
-                <span class="icon">📨</span>
-                <span class="text">接码</span>
+
+            <div data-page-node-id="0SCmvgn7LUCPusRWF3wQCs" class="ios-card">
+                <div data-page-node-id="LLAb9S5qgKJTXrljJqSjzQ" class="ios-card-header"><span data-page-node-id="qDXYvksZNrdZMajberHAWi" class="ios-card-title"><span data-page-node-id="jOxg5KKECvOn0exbGLnaHB" class="emoji">🔑</span> API 账号配置</span></div>
+                <div data-page-node-id="6qP2aecAVFgKfyOa7BTCvI" class="form-group"><label data-page-node-id="9qCjtLE5LcRkICIRipnwFT">API 账号 (User)</label><input data-page-node-id="igKcegJNjjp707emaOAAYb" type="text" id="configApiUser" placeholder="输入接码平台账号"></div>
+                <div data-page-node-id="rpBP3EoOsVWmAHWZ7x6OdB" class="form-group"><label data-page-node-id="eNQ3rxrtSBVZSoN5nTrpLc">API 密码 (Pass)</label><input data-page-node-id="OSCf6NaVGM3l0he7GtRyyA" type="password" id="configApiPass" placeholder="输入接码平台密码"></div>
+                <button data-page-node-id="Cwg6DnSjskD39t6I0lx7Ov" class="btn btn-primary btn-block" onclick="saveApiConfig()">保存 API 配置</button>
+                <div data-page-node-id="EL2aGFxyVldLwXNXeHdH3O" id="apiSaveResult" class="hidden alert alert-success">✅ API 配置已保存</div>
             </div>
-            <div class="nav-item" data-target="tab-profile" onclick="switchTab('tab-profile', this)">
-                <span class="icon">👤</span>
-                <span class="text">我的</span>
+
+            <div data-page-node-id="zsn4obBcy5pevFfSVKJyLb" class="ios-card">
+                <div data-page-node-id="dj6d4yZFxYvaem5PgsAsOB" class="ios-card-header">
+                    <span data-page-node-id="MVbDUYJvPMWuMv7GkEGJXP" class="ios-card-title"><span data-page-node-id="rTFJZplrnlIlcxGAtqguLJ" class="emoji">📢</span> 用户端公告</span>
+                    <span data-page-node-id="y69aurPQm6kAdfzgFC13Hu" class="ios-card-sub notice-status" id="noticeStatusBadge">未发布</span>
+                </div>
+                <div data-page-node-id="mbp5lkXk50NSKwwWhQqHZC" class="form-group" style="margin-bottom:12px">
+                    <label data-page-node-id="Qq9faIW0wjsBT5orOYpHJb">公告内容（显示在用户取号页面顶部，支持换行，留空则不显示）</label>
+                    <textarea data-page-node-id="4ixSaYaVfHYhSAzct4fgpx" id="configCustomNotice" rows="5" placeholder="例如：首次使用请先看教程，验证码请勿分享给他人。"></textarea>
+                </div>
+                <div data-page-node-id="l0qlbfgR4dHFhGDZvXhigW" class="notice-toolbar">
+                    <span data-page-node-id="M24wBWVQQhxSau9ZGBu5KL" class="notice-tip" id="noticeCounter">0 字</span>
+                    <button data-page-node-id="wOVlGP7sEsrQKBYIBmLuCd" type="button" class="notice-sample" onclick="insertNoticeSample()">插入示例文案</button>
+                </div>
+
+                <div data-page-node-id="OucbqcbV8VQqB786PAxVhD" class="notice-preview-wrap">
+                    <div data-page-node-id="JdQgespOBPnCsv2ejTLngR" class="notice-preview-label">用户端预览</div>
+                    <div data-page-node-id="iTkcgcH4oPghEwqgKGrlbb" class="notice-preview-box is-empty" id="noticePreview">公告留空时，用户端不会显示任何提示</div>
+                </div>
+
+                <button data-page-node-id="mAqRlpSy4KIGoB1ucouOTW" class="btn btn-primary btn-block" onclick="saveNotice()">保存公告</button>
+                <div data-page-node-id="LxO3xqhgXlUm4AqwZT3gVY" id="noticeSaveResult" class="hidden alert alert-success">✅ 公告已保存并发布到用户端</div>
             </div>
+        </div>
+
+        <!-- 底部导航栏（4个独立标签） -->
+        <nav data-page-node-id="gI30MhYVBSYo7DZ10KXPde" class="bottom-nav">
+            <div data-page-node-id="CXJy7PwkbL94GZdzt5BYDT" class="nav-item" data-target="tab-record" onclick="switchTab('tab-record', this)"><span data-page-node-id="Ss81VD6gNVeMvLZPtstnHF" class="icon">📋</span><span data-page-node-id="VRCuk8UOy2Mf2RFl4JZpkI" class="text">记录</span></div>
+            <div data-page-node-id="Vf5Y1ekwieA2gThvsoqMdn" class="nav-item active" data-target="tab-receive" onclick="switchTab('tab-receive', this)"><span data-page-node-id="3lBgMyXkQHdsvaaiGfVF7E" class="icon">📨</span><span data-page-node-id="wRK9AiXZ4o3N10QkP0SfnB" class="text">接码</span></div>
+            <div data-page-node-id="pixLzAuz7rKSkvrmHPLOc0" class="nav-item" data-target="tab-batch" onclick="switchTab('tab-batch', this)"><span data-page-node-id="hY4ZKNcYbCQrzFR69vo40N" class="icon">⚡</span><span data-page-node-id="CwQfJeMU3bxi3GT5V14fSJ" class="text">批量</span></div>
+            <div data-page-node-id="DP81p7rD3Yi6d9koAvkMwA" class="nav-item" data-target="tab-profile" onclick="switchTab('tab-profile', this)"><span data-page-node-id="IjUnZVXSwUIfJIybyaUG2c" class="icon">👤</span><span data-page-node-id="Gkpk7Z8ROwhg5a3iAlVGEe" class="text">我的</span></div>
         </nav>
     </div>
 
-    <script>
+    <script data-page-node-id="Fv6eEJL91kng2fFTZVpjiW" data-pnid-children="KcQTLCT7qrxJCrPaJiraRD">
         (function() {
             'use strict';
 
             const API_BASE = '/api/order';
-            const ADMIN_PASSWORD = 'shinia299.';
+            const PAGE_SIZE = 20;
+            const ADMIN_KEY_STORAGE = 'hao_admin_key';
 
-            const loginBox = document.getElementById('loginBox');
-            const adminBox = document.getElementById('adminBox');
-            const loginPass = document.getElementById('loginPass');
-            const loginError = document.getElementById('loginError');
+            // 读取本地保存的管理密钥（用于调用后端管理接口时鉴权）
+            function getAdminKey() {
+                try { return (localStorage.getItem(ADMIN_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+            }
+            function setAdminKey(val) {
+                try { localStorage.setItem(ADMIN_KEY_STORAGE, val); } catch (e) {}
+            }
+
+            // 包装 fetch：发往 /api/order 的请求自动附带 adminKey（含 fetchWithTimeout 内部调用）
+            const _nativeFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+                let target = (typeof input === 'string') ? input : (input && input.url ? input.url : String(input));
+                if (target.indexOf('/api/order') !== -1) {
+                    const key = getAdminKey();
+                    if (key) {
+                        const sep = target.indexOf('?') === -1 ? '?' : '&';
+                        target = target + sep + 'adminKey=' + encodeURIComponent(key);
+                    }
+                    if (typeof input === 'string') {
+                        input = target;
+                    } else if (input && input.url) {
+                        input = new Request(target, input);
+                    } else if (input instanceof Request) {
+                        input = new Request(target, { method: input.method, headers: input.headers, body: input.body, signal: input.signal });
+                    }
+                }
+                return _nativeFetch(input, init);
+            };
+
             const toastEl = document.getElementById('toast');
-            const rememberMe = document.getElementById('rememberMe');
+
+            // 管理密钥：保存到本地 + 立即从云端把账号/密码/项目ID/对接码全部取回
+            window.saveAdminKey = async function() {
+                const val = (document.getElementById('adminKeyInput').value || '').trim();
+                if (!val) { showToast('⚠️ 请输入管理密钥'); return; }
+                setAdminKey(val);
+                const result = document.getElementById('adminKeyResult');
+                result.classList.remove('hidden');
+                setTimeout(() => result.classList.add('hidden'), 3000);
+                if (typeof window.reloadCloudConfig !== 'function') {
+                    showToast('✅ 管理密钥已保存（页面初始化后再刷新即可恢复配置）', 2600);
+                    return;
+                }
+                showToast('⏳ 密钥已保存，正在从云端恢复配置…', 1800);
+                try {
+                    const cfg = await window.reloadCloudConfig({ reveal: true });
+                    if (cfg && (cfg.apiUser || cfg.sid)) {
+                        showToast('✅ 已恢复云端配置：账号 ' + (cfg.apiUser || '未配置') + ' · 项目ID ' + (cfg.sid || '未配置'), 3000);
+                    } else {
+                        showToast('✅ 密钥已保存；云端还没有配置，请填写后保存', 2800);
+                    }
+                } catch (e) {
+                    showToast('⚠️ 密钥已保存，但读取配置失败：' + ((e && e.message) || e), 3200);
+                }
+            };
+
+            // 一键从云端恢复全部配置（含 API 密码）
+            window.restoreConfigFromCloud = async function() {
+                const inputVal = (document.getElementById('adminKeyInput').value || '').trim();
+                const key = inputVal || getAdminKey();
+                if (!key) { showToast('⚠️ 请先填写管理密钥'); return; }
+                setAdminKey(key);
+                if (typeof window.reloadCloudConfig !== 'function') {
+                    showToast('⚠️ 页面尚未初始化，请刷新后重试'); return;
+                }
+                showToast('⏳ 正在从云端恢复配置…', 1800);
+                try {
+                    const cfg = await window.reloadCloudConfig({ reveal: true });
+                    showToast('✅ 已恢复：账号 ' + (cfg.apiUser || '未配置') +
+                              ' · 项目ID ' + (cfg.sid || '未配置') +
+                              ' · 对接码 ' + (cfg.uid || '未配置'), 3400);
+                } catch (e) {
+                    showToast('⚠️ 恢复失败：' + ((e && e.message) || e), 3400);
+                }
+            };
+            (function initAdminKeyInput() {
+                const input = document.getElementById('adminKeyInput');
+                if (input) input.value = getAdminKey();
+            })();
 
             let toastTimer = null;
             function showToast(msg, duration) {
@@ -548,13 +867,51 @@
                 toastEl.textContent = msg;
                 toastEl.classList.add('show');
                 clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    toastEl.classList.remove('show');
-                }, duration);
+                toastTimer = setTimeout(() => { toastEl.classList.remove('show'); }, duration);
             }
 
-            let activeOrdersDirty = true;
-            let logsDirty = true;
+            // 统一解析接口响应：拿到 HTML（functions 未部署/路由没命中时 Pages 会回落到网页）
+            // 时给出可读原因，避免出现 "Unexpected token '<'" 这种无从下手的报错
+            async function readJson(resp) {
+                let text = '';
+                try { text = await resp.text(); } catch (e) { text = ''; }
+                const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                if (ct.indexOf('html') !== -1 || /^\s*</.test(text)) {
+                    const err = new Error('后端接口没有生效（返回的是网页，不是数据）：请确认 Cloudflare 部署里包含 functions/api/order.js');
+                    err.isHtmlResponse = true;
+                    err.httpStatus = resp.status;
+                    throw err;
+                }
+                let parsed = null;
+                let parseOk = true;
+                try { parsed = text ? JSON.parse(text) : {}; } catch (e) { parseOk = false; }
+                if (!resp.ok) {
+                    const serverMsg = (parseOk && parsed && (parsed.error || parsed.message)) || '';
+                    const err = new Error(serverMsg || ('接口返回 HTTP ' + resp.status));
+                    err.httpStatus = resp.status;
+                    err.data = parsed;
+                    throw err;
+                }
+                if (!parseOk) {
+                    const err = new Error('接口返回内容无法解析（HTTP ' + resp.status + '）');
+                    err.httpStatus = resp.status;
+                    throw err;
+                }
+                return parsed || {};
+            }
+
+            async function fetchWithTimeout(url, timeout = 5000) {
+                const controller = new AbortController();
+                const id = setTimeout(() => controller.abort(), timeout);
+                try {
+                    const response = await fetch(url, { signal: controller.signal });
+                    clearTimeout(id);
+                    return await readJson(response);
+                } catch (error) {
+                    clearTimeout(id);
+                    throw error;
+                }
+            }
 
             window.switchTab = function(targetId, element) {
                 const views = document.querySelectorAll('.view');
@@ -569,94 +926,216 @@
                 activeView.scrollTop = 0;
 
                 if (targetId === 'tab-record') {
-                    if (activeOrdersDirty && typeof loadActiveOrders === 'function') loadActiveOrders();
-                    if (logsDirty && typeof loadLogs === 'function') loadLogs();
+                    if (window.cachedActiveOrders && window.cachedActiveOrders.length > 0) window.renderActiveOrders(window.cachedActiveOrders);
+                    window.loadActiveOrders(true);
+                    
+                    if (!window.recordPollingTimer) {
+                        window.recordPollingTimer = setInterval(() => { window.loadActiveOrders(true); }, 2000);
+                    }
+                } else {
+                    if (window.recordPollingTimer) {
+                        clearInterval(window.recordPollingTimer);
+                        window.recordPollingTimer = null;
+                    }
                 }
             };
+
+            // ===== iOS 风格折叠：按真实高度做动画，缓动带减速尾（不靠 max-height 猜值） =====
+            const COLLAPSE_DURATION = 420;
+
+            function animateCollapse(content, open) {
+                if (!content) return;
+                if (content.__collapseTimer) {
+                    clearTimeout(content.__collapseTimer);
+                    content.__collapseTimer = null;
+                }
+                const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                // 当前可见高度：连续点击时从"正在展开/收起的位置"接着走，不会跳一下
+                const startH = content.getBoundingClientRect().height;
+
+                content.style.transition = 'none';
+
+                if (open) {
+                    content.classList.add('is-open');
+                    content.style.maxHeight = (startH > 0 ? startH : 0) + 'px';
+                    void content.offsetHeight;   // 强制回流，锁定起点
+                    content.style.transition = '';
+                    if (reduceMotion) {
+                        content.style.maxHeight = 'none';
+                        void content.offsetHeight;
+                        content.style.transition = '';
+                    } else {
+                        content.style.maxHeight = (content.scrollHeight + 2) + 'px';
+                        content.__collapseTimer = setTimeout(() => {
+                            // 展开结束后放开高度限制，内部动态内容（云端提示/检测结果）不会被裁切
+                            content.style.transition = 'none';
+                            content.style.maxHeight = 'none';
+                            void content.offsetHeight;
+                            content.style.transition = '';
+                            content.__collapseTimer = null;
+                        }, COLLAPSE_DURATION + 70);
+                    }
+                } else {
+                    content.style.maxHeight = startH + 'px';
+                    void content.offsetHeight;
+                    content.style.transition = '';
+                    content.classList.remove('is-open');
+                    content.style.maxHeight = '0px';
+                    if (reduceMotion) {
+                        content.style.transition = '';
+                    } else {
+                        content.__collapseTimer = setTimeout(() => {
+                            content.style.maxHeight = '0px';
+                            content.style.transition = '';
+                            content.__collapseTimer = null;
+                        }, COLLAPSE_DURATION + 70);
+                    }
+                }
+            }
 
             window.toggleBaseConfig = function() {
                 const content = document.getElementById('baseConfigContent');
                 const icon = document.getElementById('baseConfigToggleIcon');
-                if (content.classList.contains('hidden-content')) {
-                    content.classList.remove('hidden-content');
-                    icon.textContent = '▲ 收起';
-                } else {
-                    content.classList.add('hidden-content');
-                    icon.textContent = '▼ 展开';
+                const card = document.getElementById('baseConfigCard');
+                if (!content) return;
+
+                const willOpen = !content.classList.contains('is-open');
+
+                if (icon) {
+                    icon.classList.toggle('is-open', willOpen);
+                    const label = icon.querySelector('.toggle-label');
+                    if (label) label.textContent = willOpen ? '收起' : '展开';
                 }
+                if (card) card.classList.toggle('is-collapsed', !willOpen);
+
+                animateCollapse(content, willOpen);
             };
 
-            function loadRemembered() {
-                const saved = localStorage.getItem('admin_remembered');
-                if (saved) {
-                    try {
-                        const data = JSON.parse(saved);
-                        if (data.password) {
-                            loginPass.value = data.password;
-                            rememberMe.checked = true;
-                        }
-                    } catch(e) {}
-                }
-            }
+            // ===== 密码锁屏 =====
+            const ADMIN_PASSWORD = 'qq123654';
+            const LOGIN_KEY = 'hao_admin_authed';
 
-            function saveRemembered(password) {
-                if (rememberMe.checked) {
-                    localStorage.setItem('admin_remembered', JSON.stringify({ password: password }));
-                } else {
-                    localStorage.removeItem('admin_remembered');
-                }
-            }
+            const loginOverlay = document.getElementById('loginOverlay');
+            const loginPassword = document.getElementById('loginPassword');
+            const loginError = document.getElementById('loginError');
+            const loginBtn = document.getElementById('loginBtn');
 
-            window.checkLogin = function() {
-                const pwd = loginPass.value;
-                if (pwd === ADMIN_PASSWORD) {
-                    saveRemembered(pwd);
-                    sessionStorage.setItem('admin_logged_in', 'true');
-                    loginBox.classList.add('hidden');
-                    adminBox.classList.remove('hidden');
-                    loginError.classList.add('hidden');
-                    initAdmin();
-                    showToast('✅ 登录成功');
-                    setTimeout(() => fetchBalance(true), 500);
-                } else {
-                    loginError.classList.remove('hidden');
-                    loginPass.value = '';
-                    loginPass.focus();
-                }
-            };
-
-            window.logout = function() {
-                if (!confirm('确定退出登录吗？')) return;
-                sessionStorage.removeItem('admin_logged_in');
-                adminBox.classList.add('hidden');
-                loginBox.classList.remove('hidden');
-                loginPass.value = '';
-                loginError.classList.add('hidden');
-                showToast('已退出');
-            };
-
-            loadRemembered();
-
-            if (sessionStorage.getItem('admin_logged_in') === 'true') {
-                loginBox.classList.add('hidden');
-                adminBox.classList.remove('hidden');
+            function enterAdmin() {
+                try { localStorage.setItem(LOGIN_KEY, '1'); } catch (e) {}
+                loginOverlay.classList.add('hidden');
                 initAdmin();
-                setTimeout(() => fetchBalance(true), 500);
+                setTimeout(() => window.fetchBalance(true), 500);
+            }
+
+            function tryLogin() {
+                const val = loginPassword.value.trim();
+                if (!val) {
+                    loginError.textContent = '请输入访问密码或管理密钥';
+                    loginError.classList.remove('hidden');
+                    loginPassword.focus();
+                    return;
+                }
+                if (val === ADMIN_PASSWORD) {
+                    loginError.classList.add('hidden');
+                    enterAdmin();
+                    return;
+                }
+                // 也接受管理密钥：换设备时只输这一项就能进后台，并自动把云端配置拉回来
+                tryAdminKeyLogin(val);
+            }
+
+            async function tryAdminKeyLogin(key) {
+                const oldText = loginBtn.textContent;
+                loginBtn.disabled = true;
+                loginBtn.textContent = '验证中…';
+                try {
+                    // 走原生 fetch，避免本地可能残留的旧 adminKey 干扰
+                    const resp = await _nativeFetch(API_BASE + '?action=getApiConfig&adminKey=' + encodeURIComponent(key));
+                    const data = await readJson(resp);
+                    if (!data || data.success !== true) throw new Error('密钥无效');
+                    setAdminKey(key);
+                    const keyInput = document.getElementById('adminKeyInput');
+                    if (keyInput) keyInput.value = key;
+                    loginError.classList.add('hidden');
+                    enterAdmin();
+                    showToast('✅ 已通过管理密钥登录', 2400);
+                    setTimeout(function () {
+                        if (typeof window.reloadCloudConfig === 'function') {
+                            window.reloadCloudConfig({ reveal: true }).catch(function () {});
+                        }
+                    }, 500);
+                } catch (e) {
+                    loginError.textContent = '密码不正确，或管理密钥无效';
+                    loginError.classList.remove('hidden');
+                    loginPassword.value = '';
+                    loginPassword.focus();
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = oldText;
+                }
+            }
+
+            loginBtn.addEventListener('click', tryLogin);
+            loginPassword.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') tryLogin();
+            });
+
+            // 已登录（本机记住）则直接进入，否则显示密码锁屏
+            let authed = false;
+            try { authed = localStorage.getItem(LOGIN_KEY) === '1'; } catch (e) {}
+            if (authed) {
+                loginOverlay.classList.add('hidden');
+                initAdmin();
+                setTimeout(() => window.fetchBalance(true), 500);
+            } else {
+                loginOverlay.classList.remove('hidden');
+                setTimeout(() => loginPassword.focus(), 100);
             }
 
             function initAdmin() {
+                window.recordPollingTimer = null;
+                window.cachedActiveOrders = [];
+                window.isFetchingActiveOrders = false;
+                window.recordLoaded = false;
+
                 const CONFIG_KEY = 'hao_admin_config';
-                const DEFAULT_CONFIG = {
-                    apiUser: '', apiPass: '', sid: '24085',
-                    ascription: '', paragraph: '', exclude: '', uid: ''
-                };
+                const TTL_KEY = 'hao_admin_ttl';
+                const MAXRECV_KEY = 'hao_admin_maxrecv';
+                const DEFAULT_CONFIG = { apiUser: '', apiPass: '', sid: '', ascription: '', paragraph: '', exclude: '', uid: '', customNotice: '' };
 
                 function getStoredConfig() {
                     try {
                         const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {};
                         return Object.assign({}, DEFAULT_CONFIG, cfg);
-                    } catch(e) {
-                        return Object.assign({}, DEFAULT_CONFIG);
+                    } catch(e) { return Object.assign({}, DEFAULT_CONFIG); }
+                }
+
+                /* ---------- 云端配置（创建订单的唯一依据） ---------- */
+                let cloudCfg = null;        // 云端配置快照
+                let cloudCfgError = null;   // 拉取失败原因
+                let cloudCfgAt = 0;         // 拉取时间
+
+                function updateSidSyncHint() {
+                    const el = document.getElementById('sidSyncHint');
+                    if (!el) return;
+                    el.style.cursor = 'pointer';
+                    el.title = '点击重新读取云端配置';
+                    el.onclick = function () { cloudCfg = null; cloudCfgError = null; updateSidSyncHint(); loadConfigFromServer({ reveal: !!getAdminKey() }).catch(function(){}); };
+                    if (cloudCfg && String(cloudCfg.sid || '').trim()) {
+                        el.style.color = 'var(--success, #12805c)';
+                        el.textContent = `✅ 云端项目 ID：${cloudCfg.sid}（创建订单以此为准）`;
+                    } else if (cloudCfg) {
+                        el.style.color = 'var(--danger, #c0392b)';
+                        el.textContent = '⚠️ 云端尚未配置项目 ID，保存后才能创建订单';
+                    } else if (cloudCfgError) {
+                        const needKey = /adminKey|无权限|403/i.test(cloudCfgError);
+                        el.style.color = 'var(--danger, #c0392b)';
+                        el.textContent = needKey
+                            ? '⚠️ 未填写管理密钥：到「我的」填写密钥后，账号/密码/项目ID 会自动从云端恢复'
+                            : '⚠️ 云端配置读取失败：' + cloudCfgError;
+                    } else {
+                        el.style.color = 'var(--text-tertiary)';
+                        el.textContent = '正在读取云端配置…';
                     }
                 }
 
@@ -668,7 +1147,116 @@
                     document.getElementById('configParagraph').value  = cfg.paragraph || '';
                     document.getElementById('configExclude').value    = cfg.exclude || '';
                     document.getElementById('configUid').value        = cfg.uid || '';
+                    const noticeEl = document.getElementById('configCustomNotice');
+                    if (noticeEl) noticeEl.value = cfg.customNotice || '';
+                    updateNoticeUI();
                 }
+
+                /* ---------- 倒计时设置（本地保存） ---------- */
+                function getStoredMaxRecv() {
+                    let n = parseInt(localStorage.getItem(MAXRECV_KEY), 10);
+                    if (!Number.isFinite(n) || n < 1 || n > 20) n = 1;
+                    return n;
+                }
+
+                function updateTtlBadge(sec) {
+                    const badge = document.getElementById('ttlCurrentBadge');
+                    if (!badge) return;
+                    const maxRecv = getStoredMaxRecv();
+                    badge.textContent = sec + ' 秒' + (maxRecv >= 2 ? ` · 可接 ${maxRecv} 次` : '');
+                }
+
+                function applyStoredTtl() {
+                    const el = document.getElementById('customOrderTtl');
+                    if (!el) return;
+                    let sec = parseInt(localStorage.getItem(TTL_KEY), 10);
+                    if (!Number.isFinite(sec) || sec < 30 || sec > 3600) sec = 180;
+                    el.value = sec;
+                    updateTtlBadge(sec);
+                }
+
+                function applyStoredMaxRecv() {
+                    const el = document.getElementById('customMaxRecv');
+                    const n = getStoredMaxRecv();
+                    if (el) el.value = n;
+                    const ttlEl = document.getElementById('customOrderTtl');
+                    let sec = parseInt(ttlEl && ttlEl.value, 10);
+                    if (!Number.isFinite(sec)) sec = 180;
+                    updateTtlBadge(sec);
+                }
+
+                window.saveMaxRecvSetting = function() {
+                    const el = document.getElementById('customMaxRecv');
+                    const n = parseInt(el && el.value, 10);
+                    if (!Number.isFinite(n) || n < 1 || n > 20) {
+                        showToast('⚠️ 接码次数需在 1–20 之间');
+                        return;
+                    }
+                    try {
+                        localStorage.setItem(MAXRECV_KEY, String(n));
+                    } catch (e) {
+                        showToast('⚠️ 保存失败：' + e.message);
+                        return;
+                    }
+                    el.value = n;
+                    const ttlEl = document.getElementById('customOrderTtl');
+                    let sec = parseInt(ttlEl && ttlEl.value, 10);
+                    if (!Number.isFinite(sec)) sec = 180;
+                    updateTtlBadge(sec);
+                    showToast(n >= 2 ? `✅ 已设置：每个链接可接码 ${n} 次（同一号码）` : '✅ 已设置为单次接码');
+                };
+
+                window.saveTtlSetting = function() {
+                    const el = document.getElementById('customOrderTtl');
+                    const sec = parseInt(el && el.value, 10);
+                    if (!Number.isFinite(sec) || sec < 30 || sec > 3600) {
+                        showToast('⚠️ 倒计时需在 30–3600 秒之间');
+                        return;
+                    }
+                    try {
+                        localStorage.setItem(TTL_KEY, String(sec));
+                    } catch (e) {
+                        showToast('⚠️ 保存失败：' + e.message);
+                        return;
+                    }
+                    el.value = sec;
+                    updateTtlBadge(sec);
+                    showToast('✅ 倒计时设置已保存：' + sec + ' 秒');
+                };
+
+                /* ---------- 公告编辑辅助 ---------- */
+                function updateNoticeUI() {
+                    const ta = document.getElementById('configCustomNotice');
+                    const text = (ta && ta.value) || '';
+                    const counter = document.getElementById('noticeCounter');
+                    if (counter) counter.textContent = text.length + ' 字';
+                    const preview = document.getElementById('noticePreview');
+                    if (preview) {
+                        if (text.trim()) {
+                            preview.textContent = text;
+                            preview.classList.remove('is-empty');
+                        } else {
+                            preview.textContent = '公告留空时，用户端不会显示任何提示';
+                            preview.classList.add('is-empty');
+                        }
+                    }
+                    const badge = document.getElementById('noticeStatusBadge');
+                    if (badge) {
+                        const published = !!(getStoredConfig().customNotice || '').trim();
+                        badge.textContent = published ? '已发布' : '未发布';
+                        badge.classList.toggle('is-on', published);
+                    }
+                }
+
+                window.insertNoticeSample = function() {
+                    const ta = document.getElementById('configCustomNotice');
+                    if (!ta) return;
+                    const sample = '📌 使用须知\n1. 复制手机号到对应平台获取验证码\n2. 验证码仅供本人使用，请勿转发\n3. 遇到问题请及时联系商家';
+                    const current = ta.value.trim();
+                    ta.value = current ? current + '\n' + sample : sample;
+                    updateNoticeUI();
+                    ta.focus();
+                };
 
                 function collectConfig() {
                     return {
@@ -678,34 +1266,67 @@
                         ascription: document.getElementById('configAscription').value,
                         paragraph:  document.getElementById('configParagraph').value.trim(),
                         exclude:    document.getElementById('configExclude').value.trim(),
-                        uid:        document.getElementById('configUid').value.trim()
+                        uid:        document.getElementById('configUid').value.trim(),
+                        customNotice: (document.getElementById('configCustomNotice') || {}).value?.trim() || ''
                     };
                 }
 
                 applyConfigToForm(getStoredConfig());
+                applyStoredTtl();
+                applyStoredMaxRecv();
+                const noticeInput = document.getElementById('configCustomNotice');
+                if (noticeInput) noticeInput.addEventListener('input', updateNoticeUI);
 
-                async function loadConfigFromServer() {
+                async function loadConfigFromServer(opts) {
+                    const reveal = !!(opts && opts.reveal);
                     try {
-                        const resp = await fetch(`${API_BASE}?action=getApiConfig`);
-                        const data = await resp.json();
-                        if (!data || data.success !== true) return;
+                        const data = await fetchWithTimeout(`${API_BASE}?action=getApiConfig` + (reveal ? '&reveal=1' : ''), 8000);
+                        if (!data || data.success !== true) throw new Error('云端返回异常');
+                        const localPass = getStoredConfig().apiPass || '';
                         const cfg = {
                             apiUser:    data.apiUser || '',
-                            apiPass:    data.apiPass || '',
-                            sid:        data.sid || '24085',
+                            // reveal=1 时用云端明文密码覆盖本机缓存；未 reveal 时沿用本机已保存的密码
+                            apiPass:    (typeof data.apiPass === 'string' && data.apiPass) ? data.apiPass : localPass,
+                            sid:        data.sid || '',
                             ascription: data.ascription || '',
                             paragraph:  data.paragraph || '',
                             exclude:    data.exclude || '',
-                            uid:        data.uid || ''
+                            uid:        data.uid || '',
+                            customNotice: data.customNotice || ''
                         };
+                        cloudCfg = cfg;
+                        cloudCfgError = null;
+                        cloudCfgAt = Date.now();
                         localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
                         applyConfigToForm(cfg);
-                        console.log('[config] 云端配置已同步');
+                        updateSidSyncHint();
+                        console.log('[config] 已从云端同步配置，项目ID=', cfg.sid || '(空)', '| 密码来源=', reveal ? 'cloud' : 'local');
+                        return cfg;
                     } catch (e) {
-                        console.warn('拉取云端配置失败，继续使用本地缓存:', e);
+                        cloudCfgError = (e && e.message) || String(e);
+                        console.warn('拉取云端配置失败:', e);
+                        updateSidSyncHint();
+                        throw e;
                     }
                 }
-                loadConfigFromServer();
+                // 暴露给「管理密钥 / 一键恢复」按钮使用
+                window.reloadCloudConfig = loadConfigFromServer;
+
+                // 首次进入：已有管理密钥就直接向云端要完整配置（多设备之间永远以云端为准，避免本地旧密码把云端覆盖掉）
+                loadConfigFromServer({ reveal: !!getAdminKey() }).catch(function () {});
+
+                // 创建订单前必须拿到云端配置：不拿本地缓存、更不用任何默认项目ID兜底
+                async function ensureCloudConfig() {
+                    if (!cloudCfg) await loadConfigFromServer();
+                    if (!cloudCfg) {
+                        throw new Error('无法读取云端配置（' + (cloudCfgError || '网络异常') + '）。请检查网络后刷新页面重试。');
+                    }
+                    const sid = String(cloudCfg.sid || '').trim();
+                    if (!sid) {
+                        throw new Error('云端未配置项目 ID。请在上方「基础配置」填写豪猪后台的项目ID并保存，再创建订单。');
+                    }
+                    return cloudCfg;
+                }
 
                 async function persistConfig(cfg) {
                     const qs = new URLSearchParams({
@@ -716,20 +1337,23 @@
                         ascription: cfg.ascription || '',
                         paragraph:  cfg.paragraph || '',
                         exclude:    cfg.exclude || '',
-                        uid:        cfg.uid || ''
+                        uid:        cfg.uid || '',
+                        customNotice: cfg.customNotice || ''
                     });
                     const resp = await fetch(`${API_BASE}?${qs.toString()}`);
-                    const data = await resp.json();
+                    const data = await readJson(resp);
                     if (!data.success) throw new Error(data.error || '未知错误');
                     localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+                    cloudCfg = Object.assign({}, cfg);
+                    cloudCfgError = null;
+                    cloudCfgAt = Date.now();
+                    updateSidSyncHint();
                 }
 
                 window.saveApiConfig = async function() {
                     const apiUser = document.getElementById('configApiUser').value.trim();
                     const apiPass = document.getElementById('configApiPass').value.trim();
-
                     if (!apiUser || !apiPass) { showToast('⚠️ 请输入 API 账号和密码'); return; }
-
                     showToast('⏳ 正在保存 API 配置...');
                     try {
                         await persistConfig(collectConfig());
@@ -737,17 +1361,14 @@
                         showToast('⚠️ 保存失败: ' + e.message);
                         return;
                     }
-
                     const el = document.getElementById('apiSaveResult');
-                    el.classList.remove('hidden');
-                    setTimeout(() => el.classList.add('hidden'), 2000);
+                    el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
                     showToast('✅ API 配置已保存（已同步到云端）');
                 };
 
                 window.saveBaseConfig = async function() {
                     const sid = document.getElementById('configSid').value.trim();
                     if (!sid) { showToast('⚠️ 请输入项目 ID'); return; }
-
                     showToast('⏳ 正在保存基础配置...');
                     try {
                         await persistConfig(collectConfig());
@@ -755,243 +1376,773 @@
                         showToast('⚠️ 保存失败: ' + e.message);
                         return;
                     }
-
                     const el = document.getElementById('baseSaveResult');
-                    el.classList.remove('hidden');
-                    setTimeout(() => el.classList.add('hidden'), 2000);
+                    el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
                     showToast('✅ 基础配置已保存（已同步到云端）');
                 };
 
-                // ===== 创建订单核心函数 =====
-                async function createOrderAndGetLink(specifiedPhone = null) {
-                    const oid = 'HZ' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
+                /* ---------- 项目ID自检 ---------- */
+                function escHtml(s) {
+                    return String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+                }
+                function renderCheckBox(lines, raw) {
+                    const box = document.getElementById('projectCheckResult');
+                    if (!box) return;
+                    box.classList.remove('hidden');
+                    let html = lines.join('');
+                    if (raw !== undefined) {
+                        html += '<details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--text-tertiary);">平台原始返回</summary>'
+                            + '<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;line-height:1.45;background:rgba(0,0,0,0.05);padding:8px;border-radius:8px;margin:6px 0 0;">'
+                            + escHtml(typeof raw === 'string' ? raw : JSON.stringify(raw, null, 2))
+                            + '</pre></details>';
+                    }
+                    box.innerHTML = html;
+                }
 
-                    const curCfg = getStoredConfig();
+                window.checkProjectIds = async function() {
+                    renderCheckBox(['⏳ 正在向平台查询该项目ID所属账号的项目列表…']);
+                    try {
+                        const data = await fetchWithTimeout(`${API_BASE}?action=platformProjects`, 20000);
+                        if (!data) { renderCheckBox(['⚠️ 查询无返回，请检查网络或后端是否已部署最新 order.js']); return; }
+                        const lines = [];
+                        lines.push(`<div><b>云端项目ID：</b>${escHtml(data.currentSid || '(空)')} <span style="color:var(--text-tertiary);">(来源:${escHtml(data.sidSource || '-')})</span></div>`);
+                        if (data.sidInList === true) {
+                            lines.push('<div style="color:var(--success);margin-top:4px;">✅ 该项目ID在你账号的项目列表中</div>');
+                        } else if (data.sidInList === false) {
+                            lines.push('<div style="color:var(--danger);margin-top:4px;font-weight:700;">⚠️ 该项目ID不在你账号的项目列表中 —— 这就是返回 13800138000 演示号的原因</div>');
+                        } else {
+                            lines.push('<div style="color:var(--text-tertiary);margin-top:4px;">平台未返回结构化项目列表，请看下方原始返回</div>');
+                        }
+                        if (data.ids && data.ids.length) {
+                            lines.push(`<div style="margin-top:6px;"><b>你账号下的项目ID：</b>${escHtml(data.ids.join('、'))}</div>`);
+                        }
+                        renderCheckBox(lines, data.raw !== undefined ? data.raw : data);
+                    } catch (e) {
+                        renderCheckBox([`⚠️ 查询失败：${escHtml(e.message)}`]);
+                    }
+                };
 
-                    let apiUrl = `${API_BASE}?action=createOrder&oid=${oid}&sid=${curCfg.sid}`;
+                window.testFetchPhone = async function() {
+                    renderCheckBox(['⏳ 正在用你保存的配置真实取一次号，拿到号码会自动释放…']);
+                    try {
+                        const cfg = collectConfig();
+                        const params = new URLSearchParams({ action: 'debugPhone' });
+                        if (cfg.uid)        params.set('uid', cfg.uid);
+                        if (cfg.ascription) params.set('ascription', cfg.ascription);
+                        if (cfg.paragraph)  params.set('paragraph', cfg.paragraph);
+                        if (cfg.exclude)    params.set('exclude', cfg.exclude);
+                        const data = await fetchWithTimeout(`${API_BASE}?${params.toString()}`, 25000);
+                        if (!data) { renderCheckBox(['⚠️ 无返回，请确认后端已部署最新 order.js']); return; }
+                        const lines = [];
+                        if (data.demoPhone) {
+                            lines.push('<div style="color:var(--danger);font-weight:700;">⚠️ 平台返回演示号 ' + escHtml(data.phone) + '</div>');
+                        } else if (data.success) {
+                            lines.push('<div style="color:var(--success);font-weight:700;">✅ 取到真实号码 ' + escHtml(data.phone || '') + '（已释放）</div>');
+                        } else {
+                            lines.push('<div style="color:var(--danger);font-weight:700;">⚠️ 取号失败</div>');
+                        }
+                        if (data.verdict) lines.push(`<div style="margin-top:4px;">${escHtml(data.verdict)}</div>`);
+                        lines.push(`<div style="margin-top:6px;color:var(--text-tertiary);">对接码：${escHtml(data.uid || '未指定（留空=不限制对接码）')}</div>`);
+                        lines.push(`<div style="margin-top:6px;color:var(--text-tertiary);">请求：${escHtml(data.url || '')}</div>`);
+                        renderCheckBox(lines, data.raw !== undefined ? data.raw : data);
+                    } catch (e) {
+                        renderCheckBox([`⚠️ 试取失败：${escHtml(e.message)}`]);
+                    }
+                };
+
+                window.saveNotice = async function() {
+                    showToast('⏳ 正在发布公告...');
+                    try {
+                        await persistConfig(collectConfig());
+                    } catch(e) {
+                        showToast('⚠️ 公告保存失败: ' + e.message);
+                        return;
+                    }
+                    const el = document.getElementById('noticeSaveResult');
+                    el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
+                    updateNoticeUI();
+                    showToast('✅ 公告已发布到用户端');
+                };
+
+                /* ---------- 订单创建 ---------- */
+                async function createOrderOnly(specifiedPhone = null) {
+                    const oid = 'HZ'
+                        + Date.now().toString(36).toUpperCase().slice(-4)
+                        + Math.random().toString(36).substring(2, 6).toUpperCase();
+                    // 【改动】创建订单一律以云端配置为准（不再读本地缓存、不再有默认项目ID）
+                    const curCfg = await ensureCloudConfig();
+                    let apiUrl = `${API_BASE}?action=createOrder&oid=${oid}&sid=${encodeURIComponent(String(curCfg.sid).trim())}`;
+                    const ttlEl = document.getElementById('customOrderTtl');
+                    const ttlSec = parseInt(ttlEl && ttlEl.value, 10);
+                    if (Number.isFinite(ttlSec) && ttlSec >= 30 && ttlSec <= 3600) {
+                        apiUrl += `&ttl=${ttlSec}`;
+                    }
+                    const maxRecv = getStoredMaxRecv();
+                    if (maxRecv >= 2) apiUrl += `&maxRecv=${maxRecv}`;
                     if (specifiedPhone) {
                         apiUrl += `&phone=${encodeURIComponent(specifiedPhone)}`;
                     } else {
                         if (curCfg.ascription) apiUrl += `&ascription=${encodeURIComponent(curCfg.ascription)}`;
-                        if (curCfg.paragraph) apiUrl += `&paragraph=${encodeURIComponent(curCfg.paragraph)}`;
-                        if (curCfg.exclude) apiUrl += `&exclude=${encodeURIComponent(curCfg.exclude)}`;
-                        // 【改动】uid 始终传参，即使为空字符串
-                        apiUrl += `&uid=${curCfg.uid ? encodeURIComponent(curCfg.uid) : ''}`;
+                        if (curCfg.paragraph)  apiUrl += `&paragraph=${encodeURIComponent(curCfg.paragraph)}`;
+                        if (curCfg.exclude)    apiUrl += `&exclude=${encodeURIComponent(curCfg.exclude)}`;
+                        if (curCfg.uid)        apiUrl += `&uid=${encodeURIComponent(curCfg.uid)}`;
                     }
-
                     const resp = await fetch(apiUrl);
-                    const data = await resp.json();
-                    if (!data.success) {
-                        throw new Error(data.error || '创建订单失败');
+                    let data;
+                    try {
+                        data = await readJson(resp);
+                    } catch (e) {
+                        const err = new Error(`创建订单失败：云端返回了非 JSON 内容（HTTP ${resp.status}）`);
+                        err.debug = { request: maskDebugUrl(apiUrl), httpStatus: resp.status, body: await resp.text().catch(() => '') };
+                        throw err;
                     }
-                    activeOrdersDirty = true;
-                    // 【改动】路径形式链接: https://xxx/HZxxxxx
+                    if (!data.success) {
+                        const err = new Error(data.error || '创建订单失败');
+                        err.debug = data.debug || null;
+                        err.httpStatus = resp.status;
+                        throw err;
+                    }
+                    return oid;
+                }
+
+                // 调试用：隐去 token，保留可判断的请求信息
+                function maskDebugUrl(u) {
+                    return String(u).replace(/token=[^&]*/gi, 'token=***');
+                }
+
+                // 【改动】错误信息 + 云端返回详情，直接显示在页面上，方便截图排查
+                function showApiError(err) {
+                    const box = document.getElementById('apiErrorBox');
+                    const msgEl = document.getElementById('apiErrorMsg');
+                    const dbgEl = document.getElementById('apiErrorDebug');
+                    if (!box || !msgEl || !dbgEl) return;
+                    const msg = (err && err.message) || '请求失败';
+                    msgEl.textContent = '⚠️ ' + msg;
+                    const debug = err && err.debug;
+                    if (debug) {
+                        let text;
+                        try { text = JSON.stringify(debug, null, 2); } catch (e) { text = String(debug); }
+                        dbgEl.textContent = text;
+                        dbgEl.parentElement.classList.remove('hidden');
+                    } else {
+                        dbgEl.textContent = err && err.httpStatus ? `HTTP ${err.httpStatus}（接口未返回详情）` : '接口未返回详情';
+                    }
+                    box.classList.remove('hidden');
+                }
+
+                function hideApiError() {
+                    const box = document.getElementById('apiErrorBox');
+                    if (box) box.classList.add('hidden');
+                }
+
+                async function createOrderAndGetLink(specifiedPhone = null) {
+                    const oid = await createOrderOnly(specifiedPhone);
+                    // 链接只带订单号，不暴露项目ID；后端凭 oid 查订单即可取到正确项目
                     return location.origin + '/' + oid;
                 }
 
                 function showOrderResult(htmlMsg, linkText) {
                     document.getElementById('orderSuccessMsg').innerHTML = htmlMsg;
-                    document.getElementById('orderLinkText').textContent = linkText;
+                    const links = String(linkText).split('\n').filter(l => l.trim() !== '');
+                    const linkStr = links.join('\n');
+                    
+                    const linkBox = document.getElementById('orderLinkText');
+                    // 将纯链接存入 data-text，供复制时调用，避免选中 DOM 里的额外文字
+                    linkBox.setAttribute('data-text', linkStr);
+                    
+                    if (links.length === 1) {
+                        linkBox.innerHTML = `<div style="word-break: break-all; margin-bottom: 4px;">${links[0]}</div>`;
+                    } else {
+                        linkBox.innerHTML = links.map(l => `<div style="word-break: break-all; font-size: 12px; line-height: 1.4; border-bottom: 1px dashed rgba(0,0,0,0.05); padding: 2px 0; margin-bottom: 2px;">${l}</div>`).join('');
+                    }
                     document.getElementById('orderResult').classList.remove('hidden');
+                    hideApiError();
                 }
 
-                window.createSingleOrder = async function() {
-                    try {
-                        const link = await createOrderAndGetLink();
-                        showOrderResult('✅ 订单已创建', link);
-                        showToast('✅ 订单已创建');
-                    } catch(e) {
-                        showToast('⚠️ ' + e.message);
-                    }
+                window.createSingleOrder = async function() { try { const link = await createOrderAndGetLink(); showOrderResult('✅ 订单已创建', link); showToast('✅ 订单已创建'); } catch(e) { showApiError(e); showToast('⚠️ ' + e.message); } };
+
+                window.createBatchOrders = async function() {
+                    const count = parseInt(document.getElementById('batchCount').value) || 5;
+                    if (count < 1 || count > 50) { showToast('⚠️ 数量需在 1–50 之间'); return; }
+                    showToast('⏳ 正在批量创建...');
+                    try { const promises = Array.from({ length: count }, () => createOrderAndGetLink()); const links = await Promise.all(promises); showOrderResult(`✅ 已创建 ${count} 个订单`, links.join('\n')); showToast('✅ 批量创建成功'); } 
+                    catch(e) { showApiError(e); showToast('⚠️ 批量创建出现错误：' + e.message); }
                 };
 
                 window.createCustomPhoneOrder = async function() {
                     const phoneInput = document.getElementById('customOrderPhone');
                     const phone = phoneInput.value.trim();
                     if (!phone) { showToast('⚠️ 请输入指定手机号'); return; }
-                    try {
-                        const link = await createOrderAndGetLink(phone);
-                        showOrderResult(`✅ 指定号码 [${phone}] 订单已创建`, link);
-                        phoneInput.value = '';
-                        showToast('✅ 指定号码订单已创建');
-                    } catch(e) {
-                        showToast('⚠️ ' + e.message);
-                    }
-                };
-
-                window.createBatchOrders = async function() {
-                    const count = parseInt(document.getElementById('batchCount').value) || 5;
-                    if (count < 1 || count > 50) { showToast('⚠️ 数量需在 1–50 之间'); return; }
-
-                    showToast('⏳ 正在批量创建...');
-                    try {
-                        const promises = Array.from({ length: count }, () => createOrderAndGetLink());
-                        const links = await Promise.all(promises);
-
-                        showOrderResult(`✅ 已创建 ${count} 个订单`, links.join('\n'));
-                        showToast('✅ 批量创建成功');
-                    } catch(e) {
-                        showToast('⚠️ 批量创建出现错误：' + e.message);
-                    }
+                    try { const link = await createOrderAndGetLink(phone); showOrderResult(`✅ 指定号码 [${phone}] 订单已创建`, link); phoneInput.value = ''; showToast('✅ 指定号码订单已创建'); window.recordLoaded = false; } 
+                    catch(e) { showApiError(e); showToast('⚠️ ' + e.message); }
                 };
 
                 window.lockOrder = async function(oid) {
                     const oidToLock = oid || document.getElementById('lockOid').value.trim();
                     if (!oidToLock) { showToast('⚠️ 请输入订单号'); return; }
-
-                    const curCfg = getStoredConfig();
-                    const resultDiv = document.getElementById('lockResult');
-
+                    const curCfg = getStoredConfig(); const resultDiv = document.getElementById('lockResult');
                     try {
                         const resp = await fetch(`${API_BASE}?action=lockOrder&oid=${encodeURIComponent(oidToLock)}&sid=${curCfg.sid}`);
-                        const data = await resp.json();
-                        resultDiv.classList.remove('hidden');
+                        const data = await readJson(resp); resultDiv.classList.remove('hidden');
                         if (data.success) {
-                            resultDiv.textContent = '✅ 该链接已被释放';
-                            resultDiv.className = 'alert alert-success';
-                            showToast('✅ 已释放订单 ' + oidToLock);
-                            activeOrdersDirty = true;
-                            if (document.getElementById('tab-record').classList.contains('active')) {
-                                loadActiveOrders();
+                            resultDiv.textContent = '✅ 该链接已被释放'; resultDiv.className = 'alert alert-success'; showToast('✅ 已释放订单 ' + oidToLock);
+                            // 从输入框发起释放时，成功后自动清空订单号，方便连续释放
+                            if (!oid) {
+                                const lockInput = document.getElementById('lockOid');
+                                if (lockInput) lockInput.value = '';
                             }
+                            window.recordLoaded = false; window.loadActiveOrders(true);
+                            if (document.getElementById('tab-record').classList.contains('active')) { window.loadRecords(); }
                         } else {
-                            resultDiv.textContent = '❌ ' + (data.error || '操作失败');
-                            resultDiv.className = 'alert alert-error';
-                            showToast('⚠️ ' + (data.error || '释放失败'));
+                            resultDiv.textContent = '❌ ' + (data.error || '操作失败'); resultDiv.className = 'alert alert-error'; showToast('⚠️ ' + (data.error || '释放失败'));
                         }
                         setTimeout(() => resultDiv.classList.add('hidden'), 3000);
-                    } catch (e) {
-                        showToast('⚠️ 请求失败：' + e.message);
-                    }
+                    } catch (e) { showToast('⚠️ 请求失败：' + e.message); }
                 };
 
-                window.copyText = function(id) {
-                    const el = document.getElementById(id);
-                    if (!el) return;
-                    const text = el.textContent.trim();
-                    if (!text) { showToast('⚠️ 没有可复制的内容'); return; }
-                    if (navigator.clipboard) {
-                        navigator.clipboard.writeText(text).then(() => showToast('📋 已复制')).catch(() => fallbackCopy(text));
-                    } else {
-                        fallbackCopy(text);
+                // 记录列表里点「释放」：先确认，再复用 lockOrder 的请求与刷新逻辑
+                window.releaseRecord = function(oid) {
+                    if (!confirm('确定释放该链接吗？释放后买家无法继续用同号码接码，历史验证码会保留。')) return;
+                    window.lockOrder(oid);
+                };
+
+                /* ---------- 拉黑号码 ---------- */
+                // 通用拉黑：传号码 + 可选触发按钮，成功后按钮变灰禁用、列表刷新
+                window.blockPhone = async function(phone, btnEl) {
+                    if (!phone) { showToast('⚠️ 没有可拉黑的号码'); return; }
+                    if (!/^1\d{10}$/.test(phone)) { showToast('⚠️ 号码格式不合法'); return; }
+                    if (!confirm(`确认将 ${phone} 拉入平台黑名单？拉黑后该号不会再被取到。`)) return;
+                    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '拉黑中…'; }
+                    try {
+                        const resp = await fetch(`${API_BASE}?action=blockPhone&phone=${encodeURIComponent(phone)}`);
+                        const data = await readJson(resp);
+                        if (data.success) {
+                            showToast('✅ 已拉黑 ' + phone);
+                            if (btnEl) { btnEl.textContent = '已拉黑'; }
+                            else { const r = document.getElementById('blockResult'); r.textContent = '✅ 已拉黑 ' + phone; r.className = 'alert alert-success'; r.classList.remove('hidden'); setTimeout(() => r.classList.add('hidden'), 3000); }
+                            // 刷新列表（活跃订单里的该号会自动消失，因为已被移出号池/平台）
+                            window.recordLoaded = false; window.loadActiveOrders(true);
+                        } else {
+                            showToast('⚠️ ' + (data.error || '拉黑失败'));
+                            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '拉黑'; }
+                        }
+                    } catch (e) {
+                        showToast('⚠️ 请求失败：' + e.message);
+                        if (btnEl) { btnEl.disabled = false; btnEl.textContent = '拉黑'; }
                     }
                 };
-                function fallbackCopy(text) {
-                    const ta = document.createElement('textarea');
-                    ta.value = text;
-                    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '-9999px';
+                window.blockPhoneByInput = function() {
+                    const input = document.getElementById('blockPhoneInput');
+                    const phone = (input.value || '').trim();
+                    if (!phone) { showToast('⚠️ 请输入手机号'); return; }
+                    window.blockPhone(phone);
+                    input.value = '';
+                };
+
+                /* ---------- 剪贴板 ---------- */
+                function fallbackCopy(text, okMsg) {
+                    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '-9999px';
                     document.body.appendChild(ta); ta.select();
-                    try { document.execCommand('copy'); showToast('📋 已复制'); } catch(e) { showToast('⚠️ 复制失败，请手动复制'); }
+                    try { document.execCommand('copy'); showToast(okMsg || '📋 已复制'); } catch(e) { showToast('⚠️ 复制失败，请手动复制'); }
                     document.body.removeChild(ta);
                 }
 
-                window.loadActiveOrders = async function(silent) {
-                    const container = document.getElementById('activeOrderList');
-                    if (!silent) container.innerHTML = '<div class="list-empty">⏳ 加载中…</div>';
-
-                    try {
-                        const resp = await fetch(`${API_BASE}?action=listActiveOrders`);
-                        const data = await resp.json();
-
-                        activeOrdersDirty = false;
-
-                        if (!data.orders || data.orders.length === 0) {
-                            container.innerHTML = '<div class="list-empty">暂无活跃订单</div>';
-                            return;
-                        }
-                        container.innerHTML = data.orders.map(order => {
-                            return `<div class="ios-list-item">
-                                <div class="left">
-                                    <span class="oid">${order.oid}</span>
-                                    <span class="phone">${order.phone || '无手机号'}</span>
-                                    <span class="badge badge-inuse">活跃</span>
-                                </div>
-                                <div class="right">
-                                    <button class="btn btn-danger btn-sm" onclick="lockOrder('${order.oid}')" style="padding:4px 10px;font-size:11px;min-height:24px;">释放</button>
-                                </div>
-                            </div>`;
-                        }).join('');
-                        if (silent) showToast('✅ 已刷新');
-                    } catch(e) {
-                        container.innerHTML = '<div class="list-empty" style="color:var(--danger);">加载失败，请刷新</div>';
+                function doCopy(text, okMsg) {
+                    if (!text) { showToast('⚠️ 没有可复制的内容'); return; }
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text)
+                            .then(() => showToast(okMsg || '📋 已复制'))
+                            .catch(() => fallbackCopy(text, okMsg));
+                    } else {
+                        fallbackCopy(text, okMsg);
                     }
                 }
+
+                window.copyText = function(id) {
+                    const el = document.getElementById(id); if (!el) return;
+                    // 优先获取 data-text 里面的纯文本内容，防止把按钮上的字复制下来
+                    const text = el.getAttribute('data-text') || el.textContent.trim(); 
+                    if (!text) { showToast('⚠️ 没有可复制的内容'); return; }
+                    doCopy(text);
+                };
+
+                window.renderActiveOrders = function(orders) {
+                    const container = document.getElementById('activeOrderList');
+                    if (!orders || orders.length === 0) { container.innerHTML = '<div class="list-empty">暂无活跃订单</div>'; return; }
+                    container.innerHTML = orders.map(order => {
+                        const phone = order.phone || '';
+                        const blockBtn = phone
+                            ? `<button class="btn btn-secondary btn-sm" onclick="blockPhone('${phone}', this)" style="padding:4px 10px;font-size:11px;min-height:24px;">拉黑</button>`
+                            : '';
+                        return `
+                        <div class="ios-list-item">
+                            <div class="left"><span class="oid">${order.oid}</span><span class="phone">${phone || '无手机号'}</span><span class="badge badge-inuse">活跃</span></div>
+                            <div class="right">${blockBtn}<button class="btn btn-danger btn-sm" onclick="lockOrder('${order.oid}')" style="padding:4px 10px;font-size:11px;min-height:24px;">释放</button></div>
+                        </div>`;
+                    }).join('');
+                };
+
+                window.loadActiveOrders = async function(isSilent = false) {
+                    if (window.isFetchingActiveOrders) return;
+                    window.isFetchingActiveOrders = true;
+                    const container = document.getElementById('activeOrderList');
+                    if (!isSilent && window.cachedActiveOrders.length === 0) { container.innerHTML = '<div class="list-empty">⏳ 加载中…</div>'; }
+                    try {
+                        const data = await fetchWithTimeout(`${API_BASE}?action=listActiveOrders`, 5000);
+                        const newOrders = data.orders || [];
+                        if (JSON.stringify(newOrders) !== JSON.stringify(window.cachedActiveOrders)) {
+                            window.cachedActiveOrders = newOrders; window.renderActiveOrders(newOrders);
+                        }
+                    } catch(e) {
+                        if (!isSilent || window.cachedActiveOrders.length === 0) {
+                            container.innerHTML = `<div class="list-empty" style="color:var(--danger);">加载失败: ${e.name === 'AbortError' ? '请求超时' : '网络异常'} <br><br><button class="btn btn-secondary btn-sm" onclick="loadActiveOrders(false)">点击重试</button></div>`;
+                        }
+                    } finally { window.isFetchingActiveOrders = false; }
+                };
+
+                let allRecords = []; let cursorStack = [null]; let currentPageIndex = 0; let hasMore = false;
+                const recordList = document.getElementById('recordList');
+                const searchInput = document.getElementById('searchInput');
+                const refreshBtn = document.getElementById('refreshRecordsBtn');
+                const totalCount = document.getElementById('totalCount');
+                const doneCount = document.getElementById('doneCount');
+                const activeCount = document.getElementById('activeCount');
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+                const pageNum = document.getElementById('pageNum');
+
+                function getStatusInfo(status) {
+                    const map = {
+                        'new': { text: '待获取', class: 'badge-new' }, 'active': { text: '获取中', class: 'badge-active' },
+                        'done': { text: '已完成', class: 'badge-done' }, 'released': { text: '已释放', class: 'badge-released' },
+                        'expired': { text: '已超时', class: 'badge-expired' }, 'pending': { text: '待处理', class: 'badge-new' }
+                    };
+                    return map[status] || { text: status || '未知', class: 'badge-new' };
+                }
+
+                function formatTime(ts) {
+                    if (!ts) return '';
+                    const d = new Date(ts);
+                    return `${d.getMonth()+1}/${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+                }
+
+                function renderRecords(records) {
+                    if (records.length === 0) { recordList.innerHTML = `<div class="empty-state"><span class="icon">📭</span>暂无记录</div>`; return; }
+                    recordList.innerHTML = records.map(record => {
+                        const statusInfo = getStatusInfo(record.status);
+                        const displayPhone = record.phone !== '---' ? record.phone : (record.assignedPhone ? `指定: ${record.assignedPhone}` : '未获取');
+                        const realPhone = /^1\d{10}$/.test(record.phone || '') ? record.phone : null;
+                        const reuseTag = record.multi
+                            ? `<span class="reuse-tag">🔁 ${record.recvCount || 0}/${record.maxRecv || 1}</span>`
+                            : '';
+                        const codeHtml = record.code ? `<span class="code-text">${record.code}</span>` : '';
+                        const blockBtn = realPhone
+                            ? `<button class="btn btn-secondary btn-sm" onclick="blockPhone('${realPhone}', this)" style="padding:3px 9px;font-size:10.5px;min-height:22px;">拉黑</button>`
+                            : '';
+                        // 【新增】已完成/进行中的订单可直接从记录里释放（多次接码链接首次接码后状态是 done，需要能随时收回）
+                        const releaseBtnRec = (record.status === 'done' || record.status === 'active')
+                            ? `<button class="btn btn-danger btn-sm" onclick="releaseRecord('${record.oid}')" style="padding:3px 9px;font-size:10.5px;min-height:22px;margin-left:6px;">释放</button>`
+                            : '';
+                        
+                        let timeStr = '';
+                        if (record.status === 'done' && record.doneTime) {
+                            timeStr = `完成: ${formatTime(record.doneTime)}`;
+                        } else if (record.status === 'active' && record.phoneAssignedAt) {
+                            timeStr = `获取: ${formatTime(record.phoneAssignedAt)}`;
+                        } else if (record.createdAt) {
+                            timeStr = `创建: ${formatTime(record.createdAt)}`;
+                        }
+
+                        return `
+                            <div class="record-item">
+                                <div class="row-1"><span class="phone">${displayPhone}${reuseTag}</span><span class="oid">${record.oid}</span></div>
+                                <div class="row-2">
+                                    <span>状态：<span class="badge ${statusInfo.class}">${statusInfo.text}</span></span>
+                                    <span>${codeHtml}</span>
+                                </div>
+                                <div class="row-3">${timeStr ? `${timeStr}${(blockBtn || releaseBtnRec) ? ` · ` : ''}` : ''}${blockBtn}${releaseBtnRec}</div>
+                            </div>`;
+                    }).join('');
+                }
+
+                function updateStats(records) {
+                    totalCount.textContent = records.length;
+                    doneCount.textContent = records.filter(r => r.status === 'done').length;
+                    activeCount.textContent = records.filter(r => r.status === 'active').length;
+                }
+
+                window.filterRecords = function() {
+                    const keyword = searchInput.value.trim().toLowerCase();
+                    if (!keyword) { renderRecords(allRecords); return; }
+                    const filtered = allRecords.filter(record =>
+                        record.oid.toLowerCase().includes(keyword) ||
+                        (record.phone && record.phone.includes(keyword)) ||
+                        (record.assignedPhone && record.assignedPhone.includes(keyword))
+                    );
+                    renderRecords(filtered);
+                };
+
+                function updatePaginationUI() {
+                    pageNum.textContent = currentPageIndex + 1;
+                    prevBtn.disabled = currentPageIndex === 0; nextBtn.disabled = !hasMore;
+                }
+
+                async function loadPage(pageIndex) {
+                    if (pageIndex < 0 || pageIndex >= cursorStack.length) return;
+                    const cursor = cursorStack[pageIndex];
+                    refreshBtn.disabled = true; refreshBtn.textContent = '加载中...';
+                    prevBtn.disabled = true; nextBtn.disabled = true;
+                    recordList.innerHTML = `<div class="empty-state"><span class="icon">⏳</span>正在加载第 ${pageIndex + 1} 页...</div>`;
+                    try {
+                        const url = new URL(API_BASE, location.origin);
+                        url.searchParams.set('action', 'listAllOrders'); url.searchParams.set('limit', PAGE_SIZE);
+                        if (cursor) url.searchParams.set('cursor', cursor);
+                        const data = await fetchWithTimeout(url.toString(), 8000);
+                        if (!data.orders) throw new Error(data.error || '数据格式错误');
+                        if (!data.list_complete && data.cursor) {
+                            hasMore = true;
+                            if (cursorStack.length <= pageIndex + 1) { cursorStack.push(data.cursor); } else { cursorStack[pageIndex + 1] = data.cursor; }
+                        } else { hasMore = false; cursorStack = cursorStack.slice(0, pageIndex + 1); }
+                        currentPageIndex = pageIndex; allRecords = data.orders; window.recordLoaded = true;
+                        updateStats(allRecords); window.filterRecords(); updatePaginationUI();
+                    } catch (e) {
+                        recordList.innerHTML = `<div class="empty-state" style="color:var(--danger);"><span class="icon">❌</span>加载失败：${e.message}</div>`;
+                        hasMore = false; updatePaginationUI();
+                    } finally {
+                        refreshBtn.disabled = false; refreshBtn.textContent = '刷新数据';
+                    }
+                }
+
+                window.loadRecords = function() {
+                    currentPageIndex = 0; cursorStack = [null]; searchInput.value = ''; return loadPage(0);
+                };
+
+                window.prevPage = function() { if (currentPageIndex > 0) loadPage(currentPageIndex - 1); };
+                window.nextPage = function() { if (hasMore) loadPage(currentPageIndex + 1); };
 
                 window.releaseAllOrders = async function() {
                     if (!confirm('确定释放所有已获取手机号的订单吗？此操作不可撤销！')) return;
                     try {
                         const resp = await fetch(`${API_BASE}?action=releaseAllOrders`);
-                        const data = await resp.json();
+                        const data = await readJson(resp);
                         if (data.success) {
-                            showToast('✅ 已全部释放');
-                            activeOrdersDirty = true;
-                            loadActiveOrders();
+                            showToast('✅ 已全部释放'); window.recordLoaded = false; window.loadActiveOrders(true);
+                            if (document.getElementById('tab-record').classList.contains('active')) { window.loadRecords(); }
+                        } else { showToast('⚠️ ' + (data.error || '操作失败')); }
+                    } catch(e) { showToast('⚠️ 请求失败：' + e.message); }
+                };
+
+                window.fetchBalance = async function(silent) {
+                    const amountEl = document.getElementById('balanceAmount'); const errorEl = document.getElementById('balanceError');
+                    amountEl.textContent = '...'; errorEl.classList.add('hidden');
+                    try {
+                        const data = await fetchWithTimeout(`${API_BASE}?action=getBalance`, 5000);
+                        if (data.balance !== undefined) {
+                            amountEl.textContent = data.balance; if (!silent) showToast('✅ 余额已更新');
                         } else {
-                            showToast('⚠️ ' + (data.error || '操作失败'));
+                            amountEl.textContent = '❌'; errorEl.textContent = data.error || '查询失败'; errorEl.classList.remove('hidden');
                         }
-                    } catch(e) {
+                    } catch (e) {
+                        amountEl.textContent = '⚠️'; errorEl.textContent = '请求失败：' + e.message; errorEl.classList.remove('hidden');
+                    }
+                };
+
+                /* ============================================================
+                 *  批量接码
+                 * ============================================================ */
+                window.batchItems = [];        // { oid, phone, code, error }
+                window.batchPollTimer = null;
+                let batchPollTicks = 0;
+                let lastBatchSignature = '';
+
+                function batchSignature() {
+                    return window.batchItems.map(i => `${i.oid}:${i.phone || ''}:${i.code || ''}:${i.error ? 1 : 0}`).join('|');
+                }
+
+                function updateBatchStatusText() {
+                    const el = document.getElementById('batchStatusText');
+                    if (!el) return;
+                    const total = window.batchItems.length;
+                    if (!total) { el.textContent = ''; return; }
+                    const got = window.batchItems.filter(i => i.phone).length;
+                    const coded = window.batchItems.filter(i => i.code).length;
+                    const failed = window.batchItems.filter(i => i.error).length;
+                    el.textContent = `${got}/${total} 已获取${coded ? ' · ' + coded + '码' : ''}${failed ? ' · ' + failed + '失败' : ''}`;
+                }
+
+                window.renderBatchList = function(force) {
+                    const container = document.getElementById('batchPhoneList');
+                    if (!container) return;
+
+                    if (window.batchItems.length === 0) {
+                        container.innerHTML = '<div class="list-empty">点击“开始获取”批量创建订单</div>';
+                        lastBatchSignature = '';
+                        updateBatchStatusText();
+                        return;
+                    }
+
+                    const sig = batchSignature();
+                    if (!force && sig === lastBatchSignature) return;
+                    lastBatchSignature = sig;
+
+                    container.innerHTML = window.batchItems.map(item => {
+                        let phoneHtml;
+                        if (item.error) {
+                            phoneHtml = `<span class="batch-phone waiting" style="color:var(--danger);">⚠️ 取号失败</span>`;
+                        } else if (item.phone) {
+                            phoneHtml = `<span class="batch-phone" onclick="copyBatchPhone('${item.oid}')" title="点击复制手机号">${item.phone}</span>`;
+                        } else {
+                            phoneHtml = `<span class="batch-phone waiting">⏳ 取号中…</span>`;
+                        }
+                        
+                        // 验证码增加点击复制
+                        const codeHtml = item.code ? `<span class="batch-code" onclick="copyBatchCode('${item.oid}')" title="点击复制验证码">${item.code}</span>` : '';
+                        
+                        // 操作按钮区域
+                        let actionBtns = '';
+                        if (item.error) {
+                            actionBtns = `<button class="btn btn-secondary btn-sm batch-release" onclick="removeBatchItem('${item.oid}')">移除</button>`;
+                        } else {
+                            // 只有取到号码了，才能用这个号码建链
+                            const linkBtn = item.phone ? `<button class="btn btn-primary btn-sm" onclick="createLinkForPhone('${item.phone}')" title="使用此手机号创建专属链接">建链</button>` : '';
+                            actionBtns = `
+                                <div class="batch-actions">
+                                    ${linkBtn}
+                                    <button class="btn btn-danger btn-sm batch-release" onclick="releaseBatchItem('${item.oid}')">释放</button>
+                                </div>
+                            `;
+                        }
+                        
+                        return `<div class="batch-item">
+                            <div class="batch-left">${phoneHtml}${codeHtml}</div>
+                            ${actionBtns}
+                        </div>`;
+                    }).join('');
+
+                    updateBatchStatusText();
+                };
+
+                window.removeBatchItem = function(oid) {
+                    window.batchItems = window.batchItems.filter(i => i.oid !== oid);
+                    window.renderBatchList(true);
+                };
+
+                window.copyBatchPhone = function(oid) {
+                    const item = window.batchItems.find(i => i.oid === oid);
+                    if (!item) return;
+                    if (!item.phone) { showToast('⚠️ 手机号还未分配'); return; }
+                    doCopy(item.phone, '📋 手机号已复制');
+                };
+
+                window.copyBatchCode = function(oid) {
+                    const item = window.batchItems.find(i => i.oid === oid);
+                    if (!item) return;
+                    if (!item.code) { showToast('⚠️ 验证码还未收到'); return; }
+                    doCopy(item.code, '📋 验证码已复制');
+                };
+
+                window.createLinkForPhone = async function(phone) {
+                    if (!phone) return;
+                    showToast('⏳ 正在生成专属链接...');
+                    try {
+                        const link = await createOrderAndGetLink(phone);
+                        doCopy(link, '✅ 专属链接已复制');
+                        showToast('✅ 已创建专属链接：' + link, 3000);
+                    } catch (e) {
+                        showToast('⚠️ 创建链接失败：' + e.message);
+                    }
+                };
+
+                window.releaseBatchItem = async function(oid) {
+                    const item = window.batchItems.find(i => i.oid === oid);
+                    if (!item) return;
+                    const curCfg = getStoredConfig();
+                    try {
+                        const resp = await fetch(`${API_BASE}?action=lockOrder&oid=${encodeURIComponent(oid)}&sid=${encodeURIComponent(curCfg.sid)}`);
+                        const data = await readJson(resp);
+                        if (data.success) {
+                            window.batchItems = window.batchItems.filter(i => i.oid !== oid);
+                            window.renderBatchList(true);
+                            showToast('✅ 已释放 ' + (item.phone || oid));
+                            window.loadActiveOrders(true);
+                        } else {
+                            showToast('⚠️ ' + (data.error || '释放失败'));
+                        }
+                    } catch (e) {
                         showToast('⚠️ 请求失败：' + e.message);
                     }
                 };
 
-                window.loadLogs = async function(silent) {
-                    const container = document.getElementById('logListContainer');
-                    if (!silent) container.innerHTML = '<div class="list-empty">⏳ 加载中…</div>';
-                    try {
-                        const logResp = await fetch(`${API_BASE}?action=logList`);
-                        const logData = await logResp.json();
-                        const logs = logData.logs || [];
+                window.clearBatchList = function() {
+                    if (window.batchItems.length === 0) { showToast('列表已经是空的'); return; }
+                    if (!confirm('确定清空列表吗？（不会释放订单）')) return;
+                    window.batchItems = [];
+                    window.renderBatchList(true);
+                    stopBatchPolling();
+                    showToast('已清空列表');
+                };
 
-                        logsDirty = false;
+                function stopBatchPolling() {
+                    if (window.batchPollTimer) { clearInterval(window.batchPollTimer); window.batchPollTimer = null; }
+                }
 
-                        if (logs.length === 0) {
-                            container.innerHTML = '<div class="list-empty">暂无验证码记录</div>';
-                            return;
+                function startBatchPolling() {
+                    stopBatchPolling();
+                    batchPollTicks = 0;
+                    pollBatchTick();
+                    window.batchPollTimer = setInterval(pollBatchTick, 4000);
+                }
+
+                function sleep(ms) {
+                    return new Promise(resolve => setTimeout(resolve, ms));
+                }
+
+                /** 对单个 oid 调用用户端同款 getPhone 接口，真正取号 */
+                async function fetchPhoneForOrder(oid) {
+                    const curCfg = getStoredConfig();
+                    const url = `${API_BASE}?action=getPhone&oid=${encodeURIComponent(oid)}&sid=${encodeURIComponent(curCfg.sid)}`;
+                    const resp = await fetch(url);
+                    const data = await readJson(resp);
+                    if (!resp.ok || data.error) {
+                        throw new Error(data.error || '取号失败');
+                    }
+                    return {
+                        phone: data.phone || '',
+                        code: data.code || '',
+                        expire: data.expire || null,
+                        done: data.status === 'done'
+                    };
+                }
+
+                /** 查询单个订单状态 + 尝试 getSMS，拿验证码 */
+                async function fetchCodeForOrder(oid) {
+                    const curCfg = getStoredConfig();
+                    const statusUrl = `${API_BASE}?action=status&oid=${encodeURIComponent(oid)}&sid=${encodeURIComponent(curCfg.sid)}`;
+                    const statusResp = await fetch(statusUrl);
+                    const statusData = await readJson(statusResp);
+
+                    if (!statusResp.ok || statusData.error) {
+                        throw new Error(statusData.error || '查询状态失败');
+                    }
+                    if (statusData.status === 'done' && statusData.code) {
+                        return { status: 'done', phone: statusData.phone, code: statusData.code };
+                    }
+                    if (statusData.status === 'expired') return { status: 'expired' };
+                    if (statusData.status === 'released' || statusData.status === 'invalid') return { status: 'invalid' };
+
+                    if (statusData.status === 'active') {
+                        const smsUrl = `${API_BASE}?action=getSMS&oid=${encodeURIComponent(oid)}&sid=${encodeURIComponent(curCfg.sid)}`;
+                        const smsResp = await fetch(smsUrl);
+                        const sms = await readJson(smsResp);
+                        if (smsResp.ok && sms.status === 'done' && sms.code) {
+                            return { status: 'done', phone: sms.phone || statusData.phone, code: sms.code };
                         }
+                        if (sms.status === 'expired') return { status: 'expired' };
+                    }
+                    return { status: statusData.status, phone: statusData.phone };
+                }
 
-                        container.innerHTML = logs.map(log => {
-                            const phone = log.phone || '未知';
-                            const time = log.time ? new Date(log.time).toLocaleString('zh-CN', { hour12: false }) : '—';
-                            return `<div class="ios-list-item">
-                                <div class="left"><span class="phone">${phone}</span></div>
-                                <div class="right"><span class="time" style="color:var(--text-tertiary);font-size:12px;">${time}</span></div>
-                            </div>`;
-                        }).join('');
-                        if (silent) showToast('✅ 已刷新');
-                    } catch(e) {
-                        container.innerHTML = '<div class="list-empty" style="color:var(--danger);">加载失败，请刷新</div>';
+                async function pollBatchTick() {
+                    const pending = window.batchItems.filter(i => i.phone && !i.code && !i.error);
+                    if (pending.length === 0) { stopBatchPolling(); return; }
+                    batchPollTicks++;
+                    if (batchPollTicks > 300) { stopBatchPolling(); return; } // 约 20 分钟
+
+                    let changed = false;
+                    for (const item of pending) {
+                        try {
+                            const res = await fetchCodeForOrder(item.oid);
+                            if (res.status === 'done' && res.code) {
+                                item.code = res.code;
+                                if (res.phone) item.phone = res.phone;
+                                changed = true;
+                            } else if (res.status === 'expired') {
+                                item.error = true;
+                                changed = true;
+                            } else if (res.status === 'invalid') {
+                                item.error = true;
+                                changed = true;
+                            }
+                        } catch (e) {
+                            // 单条失败不影响其他
+                        }
+                        await sleep(120); // 稍微错开请求
+                    }
+
+                    if (changed) window.renderBatchList(true);
+
+                    if (window.batchItems.length && window.batchItems.every(i => i.code || i.error)) {
+                        stopBatchPolling();
                     }
                 }
 
-                window.fetchBalance = async function(silent) {
-                    const amountEl = document.getElementById('balanceAmount');
-                    const errorEl = document.getElementById('balanceError');
-                    amountEl.textContent = '...';
-                    errorEl.classList.add('hidden');
+                window.startBatchFetch = async function() {
+                    const input = document.getElementById('batchFetchCount');
+                    const count = parseInt(input.value, 10) || 0;
+                    if (count < 1 || count > 20) { showToast('⚠️ 数量需在 1–20 之间'); return; }
+
+                    const btn = document.getElementById('batchFetchBtn');
+                    if (btn.disabled) return;
+                    const oldText = btn.textContent;
+                    btn.disabled = true; btn.textContent = '创建中…';
+                    showToast('⏳ 正在批量创建订单…');
+
                     try {
-                        const resp = await fetch(`${API_BASE}?action=getBalance`);
-                        const data = await resp.json();
-                        if (data.balance !== undefined) {
-                            amountEl.textContent = data.balance;
-                            if (!silent) showToast('✅ 余额已更新');
-                        } else {
-                            amountEl.textContent = '❌';
-                            errorEl.textContent = data.error || '查询失败';
-                            errorEl.classList.remove('hidden');
+                        // 1. 创建订单
+                        const created = [];
+                        for (let i = 0; i < count; i++) {
+                            try {
+                                const oid = await createOrderOnly();
+                                created.push({ oid, phone: '', code: '', error: false });
+                            } catch (e) {
+                                console.warn('创建订单失败:', e);
+                            }
                         }
+
+                        if (created.length === 0) {
+                            throw new Error('全部创建失败');
+                        }
+
+                        window.batchItems = created.concat(window.batchItems).slice(0, 50);
+                        window.renderBatchList(true);
+                        showToast(`✅ 已创建 ${created.length} 个订单，正在逐个取号…`);
+
+                        // 2. 逐个 getPhone 真正取号（串行 + 小延迟，避免平台并发限制）
+                        btn.textContent = '取号中…';
+                        for (let i = 0; i < created.length; i++) {
+                            const item = created[i];
+                            try {
+                                const res = await fetchPhoneForOrder(item.oid);
+                                item.phone = res.phone || '';
+                                item.code = res.code || '';
+                                if (res.done && res.code) item.code = res.code;
+                                item.error = false;
+                            } catch (e) {
+                                console.warn('取号失败:', item.oid, e);
+                                item.error = true;
+                                item.phone = '';
+                            }
+                            window.renderBatchList(true);
+                            if (i < created.length - 1) await sleep(400);
+                        }
+
+                        const okCount = created.filter(i => i.phone && !i.error).length;
+                        const failCount = created.filter(i => i.error).length;
+                        showToast(`✅ 取号完成：${okCount} 成功${failCount ? `，${failCount} 失败` : ''}`);
+
+                        // 3. 启动验证码轮询
+                        startBatchPolling();
                     } catch (e) {
-                        amountEl.textContent = '⚠️';
-                        errorEl.textContent = '请求失败：' + e.message;
-                        errorEl.classList.remove('hidden');
+                        showToast('⚠️ ' + e.message);
+                    } finally {
+                        btn.disabled = false; btn.textContent = oldText;
                     }
                 };
 
-                activeOrdersDirty = true;
-                logsDirty = true;
+                // 初始化批量列表占位
+                window.renderBatchList(true);
             }
-
         })();
     </script>
 
-</body>
-</html>
+</body></html>
