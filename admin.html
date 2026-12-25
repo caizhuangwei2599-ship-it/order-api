@@ -1068,7 +1068,7 @@
                             <span class="hint-inline">≥2 开启多次</span>
                         </div>
                         <div class="batch-row">
-                            <input type="number" id="customMaxRecv" min="1" max="20" value="1" placeholder="1 = 单次接码">
+                            <input type="number" id="customMaxRecv" min="1" max="30" value="1" placeholder="1 = 单次接码">
                             <button class="btn btn-primary" onclick="saveMaxRecvSetting()">保存</button>
                         </div>
                     </div>
@@ -1735,7 +1735,7 @@
                 /* ---------- 倒计时设置（本地保存） ---------- */
                 function getStoredMaxRecv() {
                     let n = parseInt(localStorage.getItem(MAXRECV_KEY), 10);
-                    if (!Number.isFinite(n) || n < 1 || n > 20) n = 1;
+                    if (!Number.isFinite(n) || n < 1 || n > 30) n = 1;
                     return n;
                 }
 
@@ -1744,7 +1744,7 @@
                     const el = document.getElementById('customMaxRecv');
                     if (el) {
                         const v = parseInt(el.value, 10);
-                        if (Number.isFinite(v) && v >= 1 && v <= 20) return v;
+                        if (Number.isFinite(v) && v >= 1 && v <= 30) return v;
                     }
                     return getStoredMaxRecv();
                 }
@@ -1824,8 +1824,8 @@
                 window.saveMaxRecvSetting = function() {
                     const el = document.getElementById('customMaxRecv');
                     const n = parseInt(el && el.value, 10);
-                    if (!Number.isFinite(n) || n < 1 || n > 20) {
-                        showToast('⚠️ 接码次数需在 1–20 之间');
+                    if (!Number.isFinite(n) || n < 1 || n > 30) {
+                        showToast('⚠️ 接码次数需在 1–30 之间');
                         return;
                     }
                     try {
@@ -1928,7 +1928,7 @@
                 if (maxRecvInput) {
                     maxRecvInput.addEventListener('input', function() {
                         const v = parseInt(maxRecvInput.value, 10);
-                        if (Number.isFinite(v) && v >= 1 && v <= 20) {
+                        if (Number.isFinite(v) && v >= 1 && v <= 30) {
                             try { localStorage.setItem(MAXRECV_KEY, String(v)); } catch (e) {}
                             updateReuseModeGroup();
                             const ttlEl = document.getElementById('customOrderTtl');
