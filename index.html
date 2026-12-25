@@ -939,6 +939,11 @@
             }
 
             // ===== 多次接码：状态同步与展示 =====
+            // 只有买家主动点过“沿用同号/换新号码”才把选择传给后端；没点过时由后端按订单默认策略执行
+            function reuseModeParams() {
+                return window.__reuseModeTouched ? { reuseMode: currentReuseMode } : {};
+            }
+
             function applyReuseInfo(data) {
                 if (!data) return;
                 if (data.maxRecv !== undefined && data.maxRecv !== null) {
@@ -1168,7 +1173,7 @@
 
                 try {
                     // 【请求优化】一次 getSMS 同时拿到订单状态与验证码，替代原来 status + getSMS 两次请求
-                    const sms = await apiCall('getSMS');
+                    const sms = await apiCall('getSMS', reuseModeParams());
                     if (sms.ttl) updateTtlText(sms.ttl);
                     applyReuseInfo(sms);
 
@@ -1234,7 +1239,7 @@
                 setStatus('正在获取手机号...', 'info');
 
                 try {
-                    const data = await apiCall('getPhone', { reuseMode: currentReuseMode });
+                    const data = await apiCall('getPhone', reuseModeParams());
                     if (data.ttl) updateTtlText(data.ttl);
                     applyReuseInfo(data);
 
@@ -1328,7 +1333,7 @@
                         'warning'
                     );
                     try {
-                        const data = await apiCall('status');
+                        const data = await apiCall('status', reuseModeParams());
                         if (data && data.ttl) updateTtlText(data.ttl);
                     } catch (e) {
                         console.warn('到期释放请求失败', e);
@@ -1359,7 +1364,7 @@
             async function checkOrder() {
                 if (!currentOid) return;
                 try {
-                    const data = await apiCall('status');
+                    const data = await apiCall('status', reuseModeParams());
                     if (data.ttl) updateTtlText(data.ttl);
                     applyReuseInfo(data);
 

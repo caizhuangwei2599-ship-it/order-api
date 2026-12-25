@@ -1739,6 +1739,16 @@
                     return n;
                 }
 
+                // 创建订单时以输入框里的有效值为准，避免填了次数但没点「保存」导致仍按单次创建
+                function getEffectiveMaxRecv() {
+                    const el = document.getElementById('customMaxRecv');
+                    if (el) {
+                        const v = parseInt(el.value, 10);
+                        if (Number.isFinite(v) && v >= 1 && v <= 20) return v;
+                    }
+                    return getStoredMaxRecv();
+                }
+
                 function getStoredReuseMode() {
                     try {
                         const v = String(localStorage.getItem(REUSEMODE_KEY) || '').trim().toLowerCase();
@@ -1749,7 +1759,7 @@
                 function updateTtlBadge(sec) {
                     const badge = document.getElementById('ttlCurrentBadge');
                     if (!badge) return;
-                    const maxRecv = getStoredMaxRecv();
+                    const maxRecv = getEffectiveMaxRecv();
                     badge.textContent = sec + ' 秒' + (maxRecv >= 2 ? ` · 可接 ${maxRecv} 次` : '');
                 }
 
@@ -1786,7 +1796,7 @@
                     const group = document.getElementById('reuseModeGroup');
                     if (!group) return;
                     // 单次接码时策略无意义，置灰但保留显示，让用户知道有这个功能
-                    const multi = getStoredMaxRecv() >= 2;
+                    const multi = getEffectiveMaxRecv() >= 2;
                     group.style.opacity = multi ? '1' : '0.5';
                     const sw = document.getElementById('reuseSwitch');
                     if (sw) sw.classList.toggle('is-disabled', !multi);
@@ -1794,7 +1804,7 @@
                 }
 
                 window.setReuseMode = function(mode) {
-                    if (getStoredMaxRecv() < 2) {
+                    if (getEffectiveMaxRecv() < 2) {
                         showToast('⚠️ 先把「多次接码」设为 2 以上');
                         return;
                     }
@@ -1913,6 +1923,21 @@
                 applyConfigToForm(getStoredConfig());
                 applyStoredTtl();
                 applyStoredMaxRecv();
+                // 输入多次接码次数时即时生效并同步缓存，不用再担心忘记点保存
+                const maxRecvInput = document.getElementById('customMaxRecv');
+                if (maxRecvInput) {
+                    maxRecvInput.addEventListener('input', function() {
+                        const v = parseInt(maxRecvInput.value, 10);
+                        if (Number.isFinite(v) && v >= 1 && v <= 20) {
+                            try { localStorage.setItem(MAXRECV_KEY, String(v)); } catch (e) {}
+                            updateReuseModeGroup();
+                            const ttlEl = document.getElementById('customOrderTtl');
+                            let sec = parseInt(ttlEl && ttlEl.value, 10);
+                            if (!Number.isFinite(sec)) sec = 180;
+                            updateTtlBadge(sec);
+                        }
+                    });
+                }
                 const noticeInput = document.getElementById('configCustomNotice');
                 if (noticeInput) noticeInput.addEventListener('input', updateNoticeUI);
 
@@ -2128,7 +2153,7 @@
                     if (Number.isFinite(ttlSec) && ttlSec >= 30 && ttlSec <= 3600) {
                         apiUrl += `&ttl=${ttlSec}`;
                     }
-                    const maxRecv = getStoredMaxRecv();
+                    const maxRecv = getEffectiveMaxRecv();
                     if (maxRecv >= 2) {
                         apiUrl += `&maxRecv=${maxRecv}`;
                         apiUrl += `&reuseMode=${encodeURIComponent(getStoredReuseMode())}`;
