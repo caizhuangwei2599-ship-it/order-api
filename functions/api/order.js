@@ -1294,7 +1294,8 @@ export async function onRequest(context) {
         const order = await getOrder(oid);
         if (!order) return jsonResponse({ status: 'invalid', phone: null, expire: null, code: null });
 
-        const reuse = resolveReuse(order.filters);
+        const reuseModeOverride = url.searchParams.get('reuseMode');
+        const reuse = resolveReuse(order.filters, reuseModeOverride);
 
         if (order.expire && order.status === 'active' && Date.now() >= order.expire) {
           // 多次接码且已成功接过码：保留号码不释放，等待用户继续用同号接码
@@ -1304,17 +1305,17 @@ export async function onRequest(context) {
               "UPDATE orders SET status = 'expired', expire = NULL, code = NULL WHERE oid = ?"
             ).bind(oid).run();
             const kept = await getOrder(oid);
-            return jsonResponse({ ...publicOrder(kept), ttl: resolveTtlSec(kept.filters), ...reusePayload(kept) });
+            return jsonResponse({ ...publicOrder(kept), ttl: resolveTtlSec(kept.filters), ...reusePayload(kept, reuseModeOverride) });
           }
           await releaseOrderPhone(order, oid);
           await DB.prepare(
             "UPDATE orders SET status = 'expired', phone = NULL, expire = NULL WHERE oid = ?"
           ).bind(oid).run();
-          return jsonResponse({ status: 'expired', phone: null, expire: null, code: null, ttl: resolveTtlSec(order.filters), ...reusePayload(order) });
+          return jsonResponse({ status: 'expired', phone: null, expire: null, code: null, ttl: resolveTtlSec(order.filters), ...reusePayload(order, reuseModeOverride) });
         }
         // 【改动】对外返回前过滤异常号码，避免把历史脏数据（如测试号）继续显示给用户
         const safePhone = (isValidPhoneNumber(order.phone) && !isDemoPhone(order.phone)) ? order.phone : null;
-        return jsonResponse({ ...publicOrder(order), phone: safePhone, ttl: resolveTtlSec(order.filters), ...reusePayload(order) });
+        return jsonResponse({ ...publicOrder(order), phone: safePhone, ttl: resolveTtlSec(order.filters), ...reusePayload(order, reuseModeOverride) });
       }
 
       case 'getPhone': {
@@ -1338,6 +1339,8 @@ export async function onRequest(context) {
         if (order.status === 'expired') {
           if (!reuse.canReuse) {
             order.status = 'new'; order.phone = null; order.expire = null; order.code = null; order.fromPool = false;
+            // 指定号码只在首轮生效；重新取号时不再绑定原指定号
+            order.assignedPhone = '';
             order.filters = Object.assign({}, order.filters, { reusePhone: '' });
             await saveOrder(oid, order);
           }
@@ -1354,6 +1357,8 @@ export async function onRequest(context) {
           order.expire = null;
           order.code = null;
           order.fromPool = false;
+          // 换新号必须真正分配新号码：清掉创建订单时固化的指定号码
+          order.assignedPhone = '';
           order.filters = Object.assign({}, order.filters, { reusePhone: '' });
           await saveOrder(oid, order);
         }
@@ -1364,7 +1369,7 @@ export async function onRequest(context) {
         if (order.status === 'active' && order.expire && Date.now() < order.expire && storedPhoneOk) {
           return jsonResponse({
             phone: order.phone, expire: order.expire, ttl: resolveTtlSec(order.filters),
-            reused: reuse.canReuse, ...reusePayload(order)
+            reused: reuse.canReuse, ...reusePayload(order, reuseModeOverride)
           });
         }
         if (order.status === 'active' && order.expire && Date.now() < order.expire && !storedPhoneOk) {
@@ -1374,6 +1379,7 @@ export async function onRequest(context) {
           order.expire = null;
           order.code = null;
           order.fromPool = false;
+          order.assignedPhone = '';
           await saveOrder(oid, order);
         }
 
@@ -1388,6 +1394,7 @@ export async function onRequest(context) {
           } else {
             await releaseOrderPhone(order, oid);
             order.status = 'new'; order.phone = null; order.expire = null; order.code = null; order.fromPool = false;
+            order.assignedPhone = '';
             await saveOrder(oid, order);
           }
         }
@@ -1431,7 +1438,7 @@ export async function onRequest(context) {
               await updateActiveIndex(oid, realPhone, order.expire);
               return jsonResponse({
                 phone: realPhone, expire: order.expire, ttl: resolveTtlSec(order.filters),
-                reused: true, ...reusePayload(order)
+                reused: true, ...reusePayload(order, reuseModeOverride)
               });
             }
             console.warn('复用号码失败:', phoneData.msg || JSON.stringify(phoneData));
@@ -1489,7 +1496,7 @@ export async function onRequest(context) {
             order.phoneAssignedAt = Date.now();
             await saveOrder(oid, order);
             await updateActiveIndex(oid, realPhone, order.expire);
-            return jsonResponse({ phone: realPhone, expire: order.expire, ttl: resolveTtlSec(order.filters), reused: false, ...reusePayload(order), ...reuseExtra });
+            return jsonResponse({ phone: realPhone, expire: order.expire, ttl: resolveTtlSec(order.filters), reused: false, ...reusePayload(order, reuseModeOverride), ...reuseExtra });
           }
           return jsonResponse({
             error: '暂无可用账号，请联系商家',
@@ -1551,7 +1558,7 @@ export async function onRequest(context) {
             order.phoneAssignedAt = Date.now();
             await saveOrder(oid, order);
             await updateActiveIndex(oid, phone, expire);
-            return jsonResponse({ phone, expire, ttl: resolveTtlSec(order.filters), reused: false, ...reusePayload(order), ...reuseExtra });
+            return jsonResponse({ phone, expire, ttl: resolveTtlSec(order.filters), reused: false, ...reusePayload(order, reuseModeOverride), ...reuseExtra });
           }
 
           // 池号不可用：标记 suspect，不再参与取号，同时记录日志方便管理员清理
@@ -1617,7 +1624,7 @@ export async function onRequest(context) {
           order.phoneAssignedAt = Date.now();
           await saveOrder(oid, order);
           await updateActiveIndex(oid, phone, order.expire);
-          return jsonResponse({ phone, expire: order.expire, ttl: resolveTtlSec(order.filters), reused: false, ...reusePayload(order), ...reuseExtra });
+          return jsonResponse({ phone, expire: order.expire, ttl: resolveTtlSec(order.filters), reused: false, ...reusePayload(order, reuseModeOverride), ...reuseExtra });
         }
         return jsonResponse({
           error: '暂无可用账号，请联系商家',
@@ -1636,7 +1643,7 @@ export async function onRequest(context) {
         await releaseOrderPhone(order, oid);
 
         await DB.prepare(
-          "UPDATE orders SET status = 'new', phone = NULL, expire = NULL, code = NULL, from_pool = 0 WHERE oid = ?"
+          "UPDATE orders SET status = 'new', phone = NULL, expire = NULL, code = NULL, from_pool = 0, assigned_phone = NULL WHERE oid = ?"
         ).bind(oid).run();
         return jsonResponse({ success: true });
       }
@@ -1645,7 +1652,8 @@ export async function onRequest(context) {
         const order = await getOrder(oid);
         if (!order) return jsonResponse({ error: '订单不存在' }, 404);
 
-        const reuse = resolveReuse(order.filters);
+        const reuseModeOverride = url.searchParams.get('reuseMode');
+        const reuse = resolveReuse(order.filters, reuseModeOverride);
         const ttlSec = resolveTtlSec(order.filters);
 
         if (order.status === 'active' && order.expire && Date.now() >= order.expire) {
@@ -1655,19 +1663,19 @@ export async function onRequest(context) {
             await DB.prepare(
               "UPDATE orders SET status = 'expired', expire = NULL, code = NULL WHERE oid = ?"
             ).bind(oid).run();
-            return jsonResponse({ status: 'expired', code: null, phone: order.phone, expire: null, ttl: ttlSec, ...reusePayload(order) });
+            return jsonResponse({ status: 'expired', code: null, phone: order.phone, expire: null, ttl: ttlSec, ...reusePayload(order, reuseModeOverride) });
           }
           await releaseOrderPhone(order, oid);
           await DB.prepare(
             "UPDATE orders SET status = 'expired', phone = NULL, expire = NULL WHERE oid = ?"
           ).bind(oid).run();
-          return jsonResponse({ status: 'expired', code: null, phone: null, expire: null, ttl: ttlSec, ...reusePayload(order) });
+          return jsonResponse({ status: 'expired', code: null, phone: null, expire: null, ttl: ttlSec, ...reusePayload(order, reuseModeOverride) });
         }
 
         // 【请求优化】非 active 状态直接返回完整订单信息（原来前端要再单独请求一次 status）
         if (order.status !== 'active') {
           const safePhone = (isValidPhoneNumber(order.phone) && !isDemoPhone(order.phone)) ? order.phone : null;
-          return jsonResponse({ ...publicOrder(order), phone: safePhone, ttl: ttlSec, ...reusePayload(order) });
+          return jsonResponse({ ...publicOrder(order), phone: safePhone, ttl: ttlSec, ...reusePayload(order, reuseModeOverride) });
         }
 
         if (!order.phone) return jsonResponse({ error: '订单不存在' }, 404);
@@ -1685,7 +1693,7 @@ export async function onRequest(context) {
             phone: order.phone, expire: order.expire, ttl: ttlSec,
             smsError: '接码平台返回了非 JSON 内容（HTTP ' + smsResp.status + '）',
             debug: platformDebug({ action: 'getMessage', httpStatus: smsResp.status, parseError: String(e.message || e) }),
-            ...reusePayload(order)
+            ...reusePayload(order, reuseModeOverride)
           });
         }
 
@@ -1714,6 +1722,8 @@ export async function onRequest(context) {
                 recvCount: nextCount,
                 remaining: Math.max(0, reuse.maxRecv - nextCount),
                 multi: reuse.multi,
+                mode: reuse.mode,
+                canContinue: reuse.multi && nextCount < reuse.maxRecv,
                 reusePhone: reuse.multi ? order.phone : '',
                 allDone: maxReached
               });
@@ -1724,7 +1734,7 @@ export async function onRequest(context) {
         const smsDebugPayload = (smsData && smsData.code != 0)
           ? { smsDebug: platformDebug({ action: 'getMessage', platformCode: smsData.code, platformMsg: smsData.msg || '', raw: smsData }) }
           : {};
-        return jsonResponse({ code: null, status: 'active', phone: order.phone, expire: order.expire, ttl: ttlSec, ...reusePayload(order), ...smsDebugPayload });
+        return jsonResponse({ code: null, status: 'active', phone: order.phone, expire: order.expire, ttl: ttlSec, ...reusePayload(order, reuseModeOverride), ...smsDebugPayload });
       }
 
       case 'setPhone': {
