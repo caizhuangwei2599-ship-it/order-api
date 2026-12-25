@@ -14,7 +14,7 @@ function resolveTtlSec(filters) {
 // recvCount：已成功接到验证码的次数
 // reusePhone：最近一次成功接码的号码，第 2 次起固定沿用该号码
 const DEFAULT_MAX_RECV = 1;
-const MAX_MAX_RECV = 20;
+const MAX_MAX_RECV = 30;
 
 // reuseMode：多次接码时的号码策略
 //   same（默认，兼容历史订单）= 第 2 次起沿用同一号码
